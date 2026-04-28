@@ -1,1 +1,0 @@
-ci: package-lock.json ekle (CI npm cache için zorunlu) + .tsbuildinfo gitignore
