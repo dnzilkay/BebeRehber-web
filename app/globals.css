@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --color-sage: #7ba393;
+  --color-peach: #f4c2a6;
+  --color-serene: #a8b8d0;
+  --color-sun: #f9de9c;
+  --color-cashmere: #fdfbf7;
+  --color-ink: #1f1f1f;
+}
+
+body {
+  background-color: var(--color-cashmere);
+  color: var(--color-ink);
+  font-family: "Inter", sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Quicksand", sans-serif;
+}

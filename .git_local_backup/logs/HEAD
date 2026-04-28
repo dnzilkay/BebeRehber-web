@@ -1,0 +1,3 @@
+0000000000000000000000000000000000000000 114efd704dc6eca15dc4858dab87139eefeeb99c dnzilkay <dnzilkay5@gmail.com> 1776879316 +0300	commit (initial): İlk iskelet: Next.js 15 + Tailwind + shadcn/ui + Zustand
+114efd704dc6eca15dc4858dab87139eefeeb99c 234f06c0b0169107738e7bae853ba84412601ddd dnzilkay <dnzilkay5@gmail.com> 1777167483 +0300	commit: ci: GitHub Actions — TypeScript type-check + Next.js build + Docker build
+234f06c0b0169107738e7bae853ba84412601ddd b3c52b6c57d416873e7242dc5cb763d14488a069 dnzilkay <dnzilkay5@gmail.com> 1777167540 +0300	commit: ci: package-lock.json ekle (CI npm cache için zorunlu) + .tsbuildinfo gitignore

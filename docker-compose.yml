@@ -1,0 +1,17 @@
+services:
+  web:
+    build:
+      context: .
+      target: dev
+    container_name: beberehber-web
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app/app
+      - ./components:/app/components
+      - ./lib:/app/lib
+      - ./public:/app/public
+      - /app/node_modules
+      - /app/.next
