@@ -1,10 +1,15 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import {
   Activity,
-  Baby,
   Droplets,
+  Loader2,
   Moon,
-  Ruler,
-  Scale,
+  Plus,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -16,68 +21,124 @@ import {
 } from "@/components/ui/card";
 import { Badge, PlanBadge } from "@/components/ui/badge";
 import { BarChart } from "@/components/charts/bar-chart";
-import {
-  mockBabyProfile,
-  mockFeeding,
-  mockMilestones,
-  mockSleep,
-} from "@/lib/mock/dashboard";
+import { CareQuickAdd } from "@/components/care/care-quick-add";
+import { RemindersCard } from "@/components/reminders/reminders-card";
+import { babyAge, babyInitial } from "@/components/baby/baby-utils";
+import { useAppStore, useActiveBaby } from "@/lib/store";
+import { useBabies } from "@/lib/use-babies";
+import { useCareData } from "@/lib/use-care-data";
+import { aggregateByDay } from "@/lib/care-aggregations";
 
 export default function DashboardPage() {
-  const avgSleep =
-    mockSleep.reduce((sum, e) => sum + e.hours, 0) / mockSleep.length;
-  const avgFeeding =
-    mockFeeding.reduce((sum, e) => sum + e.count, 0) / mockFeeding.length;
-  const totalMl = mockFeeding.reduce((sum, e) => sum + e.totalMl, 0);
+  const router = useRouter();
+  const user = useAppStore((s) => s.user);
+  const babies = useAppStore((s) => s.babies);
+  const activeBaby = useActiveBaby();
+  const { loading: babiesLoading } = useBabies();
+  const { logs, summary, loading: careLoading, reload } = useCareData(
+    activeBaby?.id ?? null,
+    7
+  );
+
+  useEffect(() => {
+    if (babies !== null && babies.length === 0) {
+      router.replace("/onboarding?next=/dashboard");
+    }
+  }, [babies, router]);
+
+  if (babiesLoading || babies === null) {
+    return <DashboardSkeleton />;
+  }
+
+  if (babies.length === 0 || !activeBaby) {
+    return <DashboardSkeleton />;
+  }
+
+  const age = babyAge(activeBaby);
+  const daily = aggregateByDay(logs, 7);
+  const totalSleep = daily.reduce((s, d) => s + d.sleepHours, 0);
+  const totalFeedingMl = daily.reduce((s, d) => s + d.feedingMl, 0);
+  const avgSleepHours = totalSleep / 7;
+  const avgFeedingPerDay =
+    daily.reduce((s, d) => s + d.feedingCount, 0) / 7;
+
+  const todaySleepMin = summary?.sleepMinutes ?? 0;
+  const todayFeedings = summary?.feedingCount ?? 0;
+  const todayDiapers = summary?.diaperCount ?? 0;
+
+  const isEmpty = logs.length === 0;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-md bg-peach/40">
-            <Baby className="h-6 w-6 text-ink" aria-hidden />
-          </div>
+          <span className="flex h-14 w-14 items-center justify-center rounded-md bg-peach/40 font-heading text-lg font-semibold text-ink">
+            {babyInitial(activeBaby.name)}
+          </span>
           <div>
             <h1 className="font-heading text-2xl font-semibold text-ink">
-              {mockBabyProfile.name}
+              {activeBaby.name}
             </h1>
             <p className="text-sm text-ink/60">
-              {mockBabyProfile.ageWeeks} haftalık · {mockBabyProfile.weightKg}{" "}
-              kg · {mockBabyProfile.heightCm} cm
+              {age.label} · doğum:{" "}
+              {new Date(activeBaby.birthDate).toLocaleDateString("tr-TR")}
             </p>
           </div>
         </div>
-        <PlanBadge plan="premium" />
+        <div className="flex items-center gap-2">
+          {user && <PlanBadge plan={user.plan} />}
+          <Link
+            href="/onboarding"
+            className="inline-flex items-center gap-1.5 rounded-md border border-ink/15 bg-cashmere px-3 py-1.5 text-xs font-medium text-ink/70 transition hover:border-sage/40 hover:text-ink"
+          >
+            <Plus className="h-3 w-3" aria-hidden /> Bebek ekle
+          </Link>
+        </div>
       </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Hızlı kayıt</CardTitle>
+          <CardDescription>
+            Bugünün uyku, beslenme ve bez değişimini saniyeler içinde ekle.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CareQuickAdd babyId={activeBaby.id} onAdded={reload} />
+        </CardContent>
+      </Card>
 
       <section className="grid gap-4 md:grid-cols-4">
         <StatCard
           icon={Moon}
           tone="sage"
-          label="Ortalama uyku"
-          value={`${avgSleep.toFixed(1)} sa`}
-          trend="+0.4 sa"
+          label="Bugün uyku"
+          value={`${(todaySleepMin / 60).toFixed(1)} sa`}
+          trend={`${todaySleepMin} dk`}
         />
         <StatCard
           icon={Droplets}
           tone="peach"
-          label="Günlük besleme"
-          value={`${avgFeeding.toFixed(1)} kez`}
-          trend="-1 kez"
+          label="Bugün besleme"
+          value={`${todayFeedings} kez`}
+          trend={
+            summary && summary.feedingTotalMl > 0
+              ? `${summary.feedingTotalMl} ml`
+              : "—"
+          }
         />
         <StatCard
-          icon={Scale}
+          icon={Sparkles}
           tone="serene"
-          label="Kilo"
-          value={`${mockBabyProfile.weightKg} kg`}
-          trend="+200 g"
+          label="Bugün bez"
+          value={`${todayDiapers} kez`}
         />
         <StatCard
-          icon={Ruler}
+          icon={Activity}
           tone="sun"
-          label="Boy"
-          value={`${mockBabyProfile.heightCm} cm`}
-          trend="+2 cm"
+          label="7 gün ortalama"
+          value={`${avgSleepHours.toFixed(1)} sa`}
+          trend={`${avgFeedingPerDay.toFixed(1)} besleme / gün`}
         />
       </section>
 
@@ -87,22 +148,29 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Uyku — son 7 gün</CardTitle>
-                <CardDescription>Saat / gün</CardDescription>
+                <CardDescription>
+                  Toplam {totalSleep.toFixed(1)} saat
+                </CardDescription>
               </div>
               <Badge variant="default">
-                <TrendingUp className="h-3 w-3" aria-hidden /> Düzenli
+                <TrendingUp className="h-3 w-3" aria-hidden />{" "}
+                {avgSleepHours >= 12 ? "Sağlıklı" : "Takipte"}
               </Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <BarChart
-              data={mockSleep.map((d) => ({
-                label: d.date,
-                value: d.hours,
-                tone: "sage",
-              }))}
-              unit=" sa"
-            />
+            {isEmpty ? (
+              <EmptyChart label="Henüz uyku kaydın yok" />
+            ) : (
+              <BarChart
+                data={daily.map((d) => ({
+                  label: d.label,
+                  value: Math.round(d.sleepHours * 10) / 10,
+                  tone: "sage",
+                }))}
+                unit=" sa"
+              />
+            )}
           </CardContent>
         </Card>
 
@@ -111,56 +179,147 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Beslenme — son 7 gün</CardTitle>
-                <CardDescription>Toplam {totalMl} ml</CardDescription>
+                <CardDescription>
+                  Toplam {totalFeedingMl.toLocaleString("tr-TR")} ml
+                </CardDescription>
               </div>
               <Badge variant="peach">
-                <Activity className="h-3 w-3" aria-hidden /> Stabil
+                <Activity className="h-3 w-3" aria-hidden /> Aktif
               </Badge>
             </div>
           </CardHeader>
           <CardContent>
-            <BarChart
-              data={mockFeeding.map((d) => ({
-                label: d.date,
-                value: d.count,
-                tone: "peach",
-              }))}
-              unit=" kez"
-            />
+            {isEmpty ? (
+              <EmptyChart label="Henüz besleme kaydın yok" />
+            ) : (
+              <BarChart
+                data={daily.map((d) => ({
+                  label: d.label,
+                  value: d.feedingCount,
+                  tone: "peach",
+                }))}
+                unit=" kez"
+              />
+            )}
           </CardContent>
         </Card>
       </section>
 
-      <section>
-        <Card>
-          <CardHeader>
-            <CardTitle>Gelişim notları</CardTitle>
-            <CardDescription>Son milestone'lar</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {mockMilestones.map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center gap-3 rounded-md border border-ink/5 bg-cashmere px-3 py-2.5"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-md bg-serene/30 text-xs font-semibold text-ink">
-                  {m.title.charAt(0)}
-                </span>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-ink">{m.title}</p>
-                  <p className="text-xs text-ink/55">
-                    {new Date(m.date).toLocaleDateString("tr-TR", {
-                      day: "numeric",
-                      month: "long",
-                    })}
-                  </p>
-                </div>
-                <Badge variant="serene">{categoryLabel(m.category)}</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </section>
+      <RemindersCard babyId={activeBaby.id} />
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Son kayıtlar</CardTitle>
+              <CardDescription>
+                Son 7 günün tüm bakım girişleri ({logs.length} kayıt)
+              </CardDescription>
+            </div>
+            {careLoading && (
+              <Loader2 className="h-4 w-4 animate-spin text-ink/40" aria-hidden />
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {logs.length === 0 ? (
+            <p className="rounded-md border border-dashed border-ink/15 bg-cashmere px-4 py-8 text-center text-sm text-ink/55">
+              Henüz kayıt yok. Yukarıdan ilk kaydını ekle.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {logs.slice(0, 8).map((log) => (
+                <LogRow key={log.id} log={log} />
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function LogRow({ log }: { log: import("@/lib/api-care-logs").CareLog }) {
+  const meta = describeLog(log);
+  return (
+    <li className="flex items-center gap-3 rounded-md border border-ink/5 bg-cashmere px-3 py-2.5">
+      <span
+        className={`flex h-9 w-9 items-center justify-center rounded-md ${meta.tone}`}
+      >
+        <meta.Icon className="h-4 w-4" aria-hidden />
+      </span>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-ink">{meta.title}</p>
+        <p className="text-xs text-ink/55">
+          {new Date(log.startedAt).toLocaleString("tr-TR", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+      </div>
+      {meta.detail && (
+        <Badge variant="muted" className="shrink-0">
+          {meta.detail}
+        </Badge>
+      )}
+    </li>
+  );
+}
+
+function describeLog(log: import("@/lib/api-care-logs").CareLog) {
+  if (log.kind === "sleep") {
+    const minutes = log.endedAt
+      ? Math.round(
+          (new Date(log.endedAt).getTime() - new Date(log.startedAt).getTime()) /
+            60000
+        )
+      : 0;
+    return {
+      Icon: Moon,
+      tone: "bg-sage/15 text-sage",
+      title: "Uyku",
+      detail: minutes
+        ? `${Math.floor(minutes / 60)} sa ${minutes % 60} dk`
+        : null,
+    };
+  }
+  if (log.kind === "feeding") {
+    return {
+      Icon: Droplets,
+      tone: "bg-peach/40 text-ink",
+      title: "Besleme",
+      detail: log.amountMl ? `${log.amountMl} ml` : null,
+    };
+  }
+  return {
+    Icon: Sparkles,
+    tone: "bg-serene/30 text-ink",
+    title: "Bez değişimi",
+    detail: log.diaperType
+      ? log.diaperType === "pee"
+        ? "Çiş"
+        : log.diaperType === "poop"
+          ? "Kaka"
+          : "İkisi"
+      : null,
+  };
+}
+
+function EmptyChart({ label }: { label: string }) {
+  return (
+    <div className="flex h-40 items-center justify-center rounded-md border border-dashed border-ink/10 text-sm text-ink/45">
+      {label}
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="mx-auto flex min-h-[40vh] max-w-6xl items-center justify-center gap-3 text-ink/55">
+      <Loader2 className="h-5 w-5 animate-spin text-sage" aria-hidden />
+      <span className="text-sm">Bebeğin bilgileri yükleniyor...</span>
     </div>
   );
 }
@@ -197,9 +356,7 @@ function StatCard({
           <p className="text-xs font-medium uppercase tracking-wider text-ink/50">
             {label}
           </p>
-          <p className="font-heading text-xl font-semibold text-ink">
-            {value}
-          </p>
+          <p className="font-heading text-xl font-semibold text-ink">{value}</p>
           {trend && (
             <p className="text-[11px] font-medium text-ink/55">{trend}</p>
           )}
@@ -207,14 +364,4 @@ function StatCard({
       </CardContent>
     </Card>
   );
-}
-
-function categoryLabel(category: string): string {
-  const labels: Record<string, string> = {
-    motor: "Motor",
-    language: "Dil",
-    social: "Sosyal",
-    growth: "Büyüme",
-  };
-  return labels[category] ?? category;
 }

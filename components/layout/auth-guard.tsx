@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Lock, Sparkles, ShieldAlert } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { useHydrated } from "@/lib/use-hydrated";
 import { evaluateAccess } from "@/lib/access";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const user = useAppStore((s) => s.user);
-  const hydrated = useAppStore((s) => s.hydrated);
+  const hydrated = useHydrated();
 
   const result = evaluateAccess(pathname, user);
 
