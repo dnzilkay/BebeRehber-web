@@ -18,29 +18,39 @@ export interface User {
 
 interface AppState {
   user: User | null;
-  activeBaby: Baby | null;
+  babies: Baby[] | null;
+  activeBabyId: string | null;
   token: string | null;
-  hydrated: boolean;
   setUser: (user: User | null) => void;
-  setActiveBaby: (baby: Baby | null) => void;
+  setBabies: (babies: Baby[]) => void;
+  setActiveBabyId: (id: string | null) => void;
   setToken: (token: string | null) => void;
-  setSession: (params: { user: User; token: string; baby?: Baby | null }) => void;
+  setSession: (params: { user: User; token: string }) => void;
   logout: () => void;
 }
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
-      activeBaby: null,
+      babies: null,
+      activeBabyId: null,
       token: null,
-      hydrated: false,
       setUser: (user) => set({ user }),
-      setActiveBaby: (baby) => set({ activeBaby: baby }),
+      setBabies: (babies) => {
+        const current = get().activeBabyId;
+        const stillExists = current && babies.some((b) => b.id === current);
+        const nextActive = stillExists
+          ? current
+          : babies[0]?.id ?? null;
+        set({ babies, activeBabyId: nextActive });
+      },
+      setActiveBabyId: (id) => set({ activeBabyId: id }),
       setToken: (token) => set({ token }),
-      setSession: ({ user, token, baby }) =>
-        set({ user, token, activeBaby: baby ?? null }),
-      logout: () => set({ user: null, token: null, activeBaby: null }),
+      setSession: ({ user, token }) =>
+        set({ user, token, babies: null, activeBabyId: null }),
+      logout: () =>
+        set({ user: null, token: null, babies: null, activeBabyId: null }),
     }),
     {
       name: "beberehber-session",
@@ -48,11 +58,15 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         user: state.user,
         token: state.token,
-        activeBaby: state.activeBaby,
+        activeBabyId: state.activeBabyId,
       }),
-      onRehydrateStorage: () => (state) => {
-        if (state) state.hydrated = true;
-      },
     }
   )
 );
+
+export function useActiveBaby(): Baby | null {
+  return useAppStore((s) => {
+    if (!s.babies || s.activeBabyId === null) return null;
+    return s.babies.find((b) => b.id === s.activeBabyId) ?? null;
+  });
+}

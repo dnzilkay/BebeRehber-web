@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
-import { PlanBadge } from "@/components/ui/badge";
+import { BabySwitcher } from "@/components/baby/baby-switcher";
+import { useAppStore } from "@/lib/store";
+import { useBabies } from "@/lib/use-babies";
 import { navItems, accentClasses } from "./nav-config";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const user = useAppStore((s) => s.user);
+  const babies = useAppStore((s) => s.babies);
+  const activeBabyId = useAppStore((s) => s.activeBabyId);
+  useBabies();
+
+  const showPremiumCard = user && user.plan === "free";
+  const showBabySection = !!user;
 
   return (
     <aside
@@ -18,6 +28,12 @@ export function Sidebar() {
       <div className="px-6 py-6">
         <Logo size="md" />
       </div>
+
+      {showBabySection && (
+        <div className="px-3 pb-4">
+          <BabySwitcher babies={babies ?? []} activeBabyId={activeBabyId} />
+        </div>
+      )}
 
       <nav className="flex-1 px-3 pb-6">
         <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink/40">
@@ -83,19 +99,26 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="border-t border-ink/5 p-4">
-        <div className="rounded-lg bg-gradient-to-br from-sun/40 to-peach/20 p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="font-heading text-sm font-semibold text-ink">
-              Premium
+      {showPremiumCard && (
+        <div className="border-t border-ink/5 p-4">
+          <Link
+            href="/upgrade"
+            className="block rounded-lg bg-gradient-to-br from-sun/40 to-peach/20 p-4 transition hover:shadow-soft"
+          >
+            <div className="mb-2 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-sun/60">
+                <Sparkles className="h-3.5 w-3.5 text-ink" aria-hidden />
+              </span>
+              <p className="font-heading text-sm font-semibold text-ink">
+                Premium'a geç
+              </p>
+            </div>
+            <p className="text-xs leading-relaxed text-ink/70">
+              Sınırsız geçmiş, detaylı analiz ve topluluk erişimi.
             </p>
-            <PlanBadge plan="premium" />
-          </div>
-          <p className="text-xs leading-relaxed text-ink/70">
-            Sınırsız geçmiş, detaylı analiz ve topluluk erişimi için Premium'a geç.
-          </p>
+          </Link>
         </div>
-      </div>
+      )}
     </aside>
   );
 }

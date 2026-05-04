@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
 import { PlanBadge } from "@/components/ui/badge";
 import { useAppStore } from "@/lib/store";
+import { useHydrated } from "@/lib/use-hydrated";
 import { navItems, accentClasses } from "./nav-config";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +40,7 @@ export function Topbar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const user = useAppStore((s) => s.user);
-  const hydrated = useAppStore((s) => s.hydrated);
+  const hydrated = useHydrated();
   const logout = useAppStore((s) => s.logout);
 
   const meta = titleByPath[pathname] ?? { title: "BebeRehber" };
