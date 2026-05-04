@@ -3,65 +3,30 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  variant?: "full" | "mark" | "wordmark";
   size?: "sm" | "md" | "lg";
   className?: string;
   href?: string | null;
 }
 
 const sizeMap = {
-  sm: { mark: 28, fullW: 132, fontClass: "text-base" },
-  md: { mark: 36, fullW: 168, fontClass: "text-lg" },
-  lg: { mark: 56, fullW: 240, fontClass: "text-2xl" },
+  sm: { height: 40, width: 51 },
+  md: { height: 56, width: 71 },
+  lg: { height: 96, width: 122 },
 } as const;
 
-export function Logo({
-  variant = "full",
-  size = "md",
-  className,
-  href = "/",
-}: LogoProps) {
+export function Logo({ size = "md", className, href = "/" }: LogoProps) {
   const dim = sizeMap[size];
 
-  const content =
-    variant === "mark" ? (
-      <Image
-        src="/favicon.png"
-        alt="BebeRehber"
-        width={dim.mark}
-        height={dim.mark}
-        className="rounded-md"
-        priority
-      />
-    ) : variant === "wordmark" ? (
-      <span
-        className={cn(
-          "font-heading font-bold tracking-tight text-sage",
-          dim.fontClass
-        )}
-      >
-        BebeRehber
-      </span>
-    ) : (
-      <span className="inline-flex items-center gap-2">
-        <Image
-          src="/favicon.png"
-          alt=""
-          width={dim.mark}
-          height={dim.mark}
-          className="rounded-md"
-          priority
-        />
-        <span
-          className={cn(
-            "font-heading font-bold tracking-tight text-sage",
-            dim.fontClass
-          )}
-        >
-          BebeRehber
-        </span>
-      </span>
-    );
+  const content = (
+    <Image
+      src="/logo.png"
+      alt="BebeRehber"
+      width={dim.width * 2}
+      height={dim.height * 2}
+      style={{ width: dim.width, height: dim.height }}
+      priority
+    />
+  );
 
   if (href === null) {
     return <span className={cn("inline-flex", className)}>{content}</span>;
