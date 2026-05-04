@@ -1,0 +1,96 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Megaphone,
+  Users,
+  ShieldCheck,
+} from "lucide-react";
+
+export type Plan = "free" | "premium" | "admin";
+
+export interface NavItem {
+  href: string;
+  title: string;
+  short: string;
+  description: string;
+  icon: LucideIcon;
+  accent: "sage" | "peach" | "serene" | "sun";
+  requires: Plan;
+}
+
+export const navItems: NavItem[] = [
+  {
+    href: "/dashboard",
+    title: "Dashboard",
+    short: "Dashboard",
+    description:
+      "Uyku, beslenme ve gelişim verilerini grafiklerle incele.",
+    icon: LayoutDashboard,
+    accent: "sage",
+    requires: "premium",
+  },
+  {
+    href: "/social",
+    title: "Sosyal Medya Yönetimi",
+    short: "Sosyal",
+    description:
+      "Marka içeriklerini planla, yayınla ve etkileşimi takip et.",
+    icon: Megaphone,
+    accent: "peach",
+    requires: "admin",
+  },
+  {
+    href: "/community",
+    title: "Topluluk Portalı",
+    short: "Topluluk",
+    description:
+      "Diğer ebeveynlerle deneyim paylaş ve uzman içeriklere ulaş.",
+    icon: Users,
+    accent: "serene",
+    requires: "premium",
+  },
+  {
+    href: "/admin",
+    title: "Admin Panel",
+    short: "Admin",
+    description:
+      "Kullanıcı, içerik ve abonelik yönetimini tek yerden yap.",
+    icon: ShieldCheck,
+    accent: "sun",
+    requires: "admin",
+  },
+];
+
+export const accentClasses: Record<
+  NavItem["accent"],
+  { bg: string; bgSoft: string; text: string; ring: string; gradient: string }
+> = {
+  sage: {
+    bg: "bg-sage",
+    bgSoft: "bg-sage/15",
+    text: "text-sage",
+    ring: "ring-sage/30",
+    gradient: "from-sage/20 to-sage/0",
+  },
+  peach: {
+    bg: "bg-peach",
+    bgSoft: "bg-peach/30",
+    text: "text-ink",
+    ring: "ring-peach/40",
+    gradient: "from-peach/30 to-peach/0",
+  },
+  serene: {
+    bg: "bg-serene",
+    bgSoft: "bg-serene/25",
+    text: "text-ink",
+    ring: "ring-serene/40",
+    gradient: "from-serene/25 to-serene/0",
+  },
+  sun: {
+    bg: "bg-sun",
+    bgSoft: "bg-sun/40",
+    text: "text-ink",
+    ring: "ring-sun/50",
+    gradient: "from-sun/40 to-sun/0",
+  },
+};

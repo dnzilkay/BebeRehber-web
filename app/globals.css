@@ -13,17 +13,40 @@
   --color-ink: #1f1f1f;
 }
 
-body {
-  background-color: var(--color-cashmere);
-  color: var(--color-ink);
-  font-family: "Inter", sans-serif;
+@layer base {
+  body {
+    background-color: var(--color-cashmere);
+    color: var(--color-ink);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Quicksand", sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: rgba(123, 163, 147, 0.25);
+    color: var(--color-ink);
+  }
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Quicksand", sans-serif;
+@layer utilities {
+  .bg-grain {
+    background-image:
+      radial-gradient(rgba(123, 163, 147, 0.06) 1px, transparent 1px),
+      radial-gradient(rgba(244, 194, 166, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px, 32px 32px;
+    background-position: 0 0, 12px 12px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
 }
