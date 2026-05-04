@@ -63,7 +63,7 @@ export function Topbar() {
         </button>
 
         <div className="lg:hidden">
-          <Logo variant="mark" size="sm" />
+          <Logo size="sm" />
         </div>
 
         <div className="hidden flex-col leading-tight lg:flex">
