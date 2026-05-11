@@ -22,6 +22,7 @@ import {
 import { Badge, PlanBadge } from "@/components/ui/badge";
 import { BarChart } from "@/components/charts/bar-chart";
 import { CareQuickAdd } from "@/components/care/care-quick-add";
+import { MilestonesCard } from "@/components/milestones/milestones-card";
 import { RemindersCard } from "@/components/reminders/reminders-card";
 import { babyAge, babyInitial } from "@/components/baby/baby-utils";
 import { useAppStore, useActiveBaby } from "@/lib/store";
@@ -204,6 +205,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </section>
+
+      <MilestonesCard baby={activeBaby} />
 
       <RemindersCard babyId={activeBaby.id} />
 
