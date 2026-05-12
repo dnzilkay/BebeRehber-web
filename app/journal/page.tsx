@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Loader2,
   Plus,
+  Sparkles,
   Trash2,
   Video,
   X,
@@ -38,6 +39,12 @@ import { useAppStore, useActiveBaby } from "@/lib/store";
 import { babyAge } from "@/components/baby/baby-utils";
 import { cn } from "@/lib/utils";
 
+// Backend ile birebir aynı sınırlar (app/core/limits.py)
+const FREE_MAX_ALBUMS = 3;
+const FREE_MAX_MEDIA_PER_ALBUM = 30;
+const FREE_MAX_VIDEO_SEC = 30;
+const PREMIUM_MAX_VIDEO_SEC = 180;
+
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -52,6 +59,8 @@ function formatDate(iso: string): string {
 
 export default function JournalPage() {
   const token = useAppStore((s) => s.token);
+  const user = useAppStore((s) => s.user);
+  const isPremium = user?.plan === "premium" || user?.role === "admin";
   const activeBaby = useActiveBaby();
   const babyId = activeBaby?.id ?? null;
 
@@ -116,6 +125,7 @@ export default function JournalPage() {
         albums={albums}
         selected={albumFilter}
         onSelect={setAlbumFilter}
+        isPremium={isPremium}
         onChange={() => {
           reloadAlbums();
           reloadEntries();
@@ -128,6 +138,7 @@ export default function JournalPage() {
         albums={albums}
         entries={filteredEntries}
         loading={loading}
+        isPremium={isPremium}
         onChange={() => {
           reloadEntries();
           reloadAlbums(); // entries_count güncelle
@@ -145,6 +156,7 @@ function AlbumsSection({
   albums,
   selected,
   onSelect,
+  isPremium,
   onChange,
 }: {
   babyId: string;
@@ -152,15 +164,20 @@ function AlbumsSection({
   albums: Album[];
   selected: number | "all";
   onSelect: (id: number | "all") => void;
+  isPremium: boolean;
   onChange: () => void;
 }) {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const albumLimitReached = !isPremium && albums.length >= FREE_MAX_ALBUMS;
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
+    setError(null);
     setSubmitting(true);
     try {
       await createAlbum(token, babyId, name);
@@ -168,7 +185,7 @@ function AlbumsSection({
       setShowForm(false);
       onChange();
     } catch (err) {
-      console.error(err);
+      setError(err instanceof Error ? err.message : "Eklenemedi.");
     } finally {
       setSubmitting(false);
     }
@@ -193,27 +210,55 @@ function AlbumsSection({
             <CardTitle>Albümler</CardTitle>
             <CardDescription>
               Anılarını albümlerde organize et.
+              {!isPremium && (
+                <span className="ml-1 text-ink/50">
+                  (Free pakette {albums.length}/{FREE_MAX_ALBUMS} albüm)
+                </span>
+              )}
             </CardDescription>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-ink/15 bg-cashmere px-3 py-1.5 text-xs font-medium text-ink/70 transition hover:border-sage/40 hover:text-ink"
-          >
-            {showForm ? (
-              <>
-                <X className="h-3 w-3" aria-hidden /> Vazgeç
-              </>
-            ) : (
-              <>
-                <Plus className="h-3 w-3" aria-hidden /> Albüm
-              </>
-            )}
-          </button>
+          {!albumLimitReached && (
+            <button
+              type="button"
+              onClick={() => setShowForm((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-ink/15 bg-cashmere px-3 py-1.5 text-xs font-medium text-ink/70 transition hover:border-sage/40 hover:text-ink"
+            >
+              {showForm ? (
+                <>
+                  <X className="h-3 w-3" aria-hidden /> Vazgeç
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3 w-3" aria-hidden /> Albüm
+                </>
+              )}
+            </button>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {showForm && (
+        {albumLimitReached && (
+          <Link
+            href="/upgrade?from=/journal"
+            className="flex items-center gap-2 rounded-md border border-sun/40 bg-sun/15 px-3 py-2.5 text-xs font-medium text-ink/80 transition hover:bg-sun/25"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-ink/60" aria-hidden />
+            <span className="flex-1">
+              Free pakette {FREE_MAX_ALBUMS} albüm sınırına ulaştın. Sınırsız
+              albüm için Premium'a geç.
+            </span>
+            <span className="text-sage">Yükselt →</span>
+          </Link>
+        )}
+        {error && (
+          <p
+            role="alert"
+            className="rounded-md border border-peach/60 bg-peach/20 px-3 py-2 text-xs font-medium text-ink"
+          >
+            {error}
+          </p>
+        )}
+        {showForm && !albumLimitReached && (
           <form
             onSubmit={handleCreate}
             className="flex items-center gap-2 rounded-md border border-ink/10 bg-cashmere p-3"
@@ -323,6 +368,7 @@ function EntriesSection({
   albums,
   entries,
   loading,
+  isPremium,
   onChange,
 }: {
   babyId: string;
@@ -330,6 +376,7 @@ function EntriesSection({
   albums: Album[];
   entries: JournalEntry[];
   loading: boolean;
+  isPremium: boolean;
   onChange: () => void;
 }) {
   const [showForm, setShowForm] = useState(false);
@@ -367,6 +414,7 @@ function EntriesSection({
             babyId={babyId}
             token={token}
             albums={albums}
+            isPremium={isPremium}
             onDone={() => {
               setShowForm(false);
               onChange();
@@ -406,13 +454,16 @@ function EntryForm({
   babyId,
   token,
   albums,
+  isPremium,
   onDone,
 }: {
   babyId: string;
   token: string;
   albums: Album[];
+  isPremium: boolean;
   onDone: () => void;
 }) {
+  const maxVideoSec = isPremium ? PREMIUM_MAX_VIDEO_SEC : FREE_MAX_VIDEO_SEC;
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [occurredOn, setOccurredOn] = useState(todayIso());
@@ -518,6 +569,18 @@ function EntryForm({
           onChange={(e) => setFiles(e.target.files)}
           className="block w-full text-xs text-ink/70 file:mr-3 file:rounded-md file:border-0 file:bg-sage/10 file:px-3 file:py-2 file:text-xs file:font-medium file:text-sage hover:file:bg-sage/15"
         />
+        <p className="flex items-center gap-1 text-[11px] text-ink/50">
+          <Video className="h-3 w-3" aria-hidden />
+          Video uzunluğu en fazla {maxVideoSec} sn
+          {!isPremium && (
+            <Link
+              href="/upgrade?from=/journal"
+              className="ml-1 text-sage hover:underline"
+            >
+              (Premium → {PREMIUM_MAX_VIDEO_SEC} sn)
+            </Link>
+          )}
+        </p>
         {files && files.length > 0 && (
           <p className="text-xs text-ink/55">{files.length} dosya seçildi</p>
         )}
