@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BookOpenText,
   LayoutDashboard,
   Megaphone,
   Users,
@@ -7,6 +8,8 @@ import {
 } from "lucide-react";
 
 export type Plan = "free" | "premium" | "admin";
+
+// "free" = giriş yapmış herkes; "premium" = ücretli plan veya admin; "admin" = sadece admin.
 
 export interface NavItem {
   href: string;
@@ -27,7 +30,17 @@ export const navItems: NavItem[] = [
       "Uyku, beslenme ve gelişim verilerini grafiklerle incele.",
     icon: LayoutDashboard,
     accent: "sage",
-    requires: "premium",
+    requires: "free",
+  },
+  {
+    href: "/journal",
+    title: "Dijital Günlük",
+    short: "Günlük",
+    description:
+      "Bebeğinin fotoğraflarını, notlarını ve önemli anlarını sakla.",
+    icon: BookOpenText,
+    accent: "peach",
+    requires: "free",
   },
   {
     href: "/social",

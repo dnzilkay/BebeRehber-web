@@ -8,6 +8,7 @@ const ROUTE_RULES: { prefix: string; requires: RequiredAccess }[] = [
   { prefix: "/upgrade", requires: "user" },
   { prefix: "/onboarding", requires: "user" },
   { prefix: "/dashboard", requires: "user" },
+  { prefix: "/journal", requires: "user" },
   { prefix: "/community", requires: "premium" },
   { prefix: "/social", requires: "admin" },
   { prefix: "/admin", requires: "admin" },
