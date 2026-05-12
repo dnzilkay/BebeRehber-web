@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { downloadExport } from "@/lib/api-timeline";
+import { FamilyCard } from "@/components/journal/family-card";
 import {
   Card,
   CardContent,
@@ -126,6 +127,8 @@ export default function JournalPage() {
           isPremium={isPremium}
         />
       </header>
+
+      <FamilyCard babyId={babyId!} isPremium={isPremium} />
 
       <AlbumsSection
         babyId={babyId!}
