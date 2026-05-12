@@ -7,6 +7,7 @@ import {
   Album as AlbumIcon,
   BookOpenText,
   Calendar,
+  Download,
   ImagePlus,
   Loader2,
   Plus,
@@ -15,6 +16,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { downloadExport } from "@/lib/api-timeline";
 import {
   Card,
   CardContent,
@@ -117,6 +119,12 @@ export default function JournalPage() {
             {babyAge({ birthDate: activeBaby.birthDate }).label}
           </p>
         </div>
+        <BackupButton
+          babyId={babyId!}
+          babyName={activeBaby.name}
+          token={token}
+          isPremium={isPremium}
+        />
       </header>
 
       <AlbumsSection
@@ -145,6 +153,74 @@ export default function JournalPage() {
         }}
       />
     </main>
+  );
+}
+
+// ---------------- Backup button ----------------
+
+function BackupButton({
+  babyId,
+  babyName,
+  token,
+  isPremium,
+}: {
+  babyId: string;
+  babyName: string;
+  token: string;
+  isPremium: boolean;
+}) {
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!isPremium) {
+    return (
+      <Link
+        href="/upgrade?from=/journal"
+        className="inline-flex h-9 items-center gap-2 rounded-md border border-sun/40 bg-sun/15 px-3 text-xs font-medium text-ink/75 transition hover:bg-sun/25"
+        title="Premium: tüm verini ZIP olarak indir"
+      >
+        <Sparkles className="h-3.5 w-3.5" aria-hidden />
+        Premium: yedek al
+      </Link>
+    );
+  }
+
+  async function handleDownload() {
+    setError(null);
+    setDownloading(true);
+    try {
+      await downloadExport(token, babyId, babyName);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Yedek indirilemedi.");
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={downloading}
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-md border border-ink/15 bg-cashmere px-3 text-xs font-medium text-ink/75 transition hover:border-sage/40 hover:text-ink",
+          downloading && "opacity-70"
+        )}
+      >
+        {downloading ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+        ) : (
+          <Download className="h-3.5 w-3.5" aria-hidden />
+        )}
+        Yedek indir (ZIP)
+      </button>
+      {error && (
+        <p role="alert" className="text-[11px] text-peach">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
