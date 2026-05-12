@@ -9,6 +9,7 @@ const ROUTE_RULES: { prefix: string; requires: RequiredAccess }[] = [
   { prefix: "/onboarding", requires: "user" },
   { prefix: "/dashboard", requires: "user" },
   { prefix: "/journal", requires: "user" },
+  { prefix: "/timeline", requires: "user" }, // server 403 → in-page paywall
   { prefix: "/community", requires: "premium" },
   { prefix: "/social", requires: "admin" },
   { prefix: "/admin", requires: "admin" },

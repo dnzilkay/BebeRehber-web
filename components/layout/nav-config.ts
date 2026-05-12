@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpenText,
+  Clock,
   LayoutDashboard,
   Megaphone,
   Users,
@@ -41,6 +42,16 @@ export const navItems: NavItem[] = [
     icon: BookOpenText,
     accent: "peach",
     requires: "free",
+  },
+  {
+    href: "/timeline",
+    title: "Zaman Tüneli",
+    short: "Timeline",
+    description:
+      "Tüm anılarını ve gelişim notlarını kronolojik tek akışta gör.",
+    icon: Clock,
+    accent: "serene",
+    requires: "premium",
   },
   {
     href: "/social",
