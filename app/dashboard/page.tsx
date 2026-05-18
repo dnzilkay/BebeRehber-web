@@ -24,6 +24,7 @@ import { BarChart } from "@/components/charts/bar-chart";
 import { CareQuickAdd } from "@/components/care/care-quick-add";
 import { MilestonesCard } from "@/components/milestones/milestones-card";
 import { RemindersCard } from "@/components/reminders/reminders-card";
+import { SuggestionsCard } from "@/components/suggestions/suggestions-card";
 import { babyAge, babyInitial } from "@/components/baby/baby-utils";
 import { useAppStore, useActiveBaby } from "@/lib/store";
 import { useBabies } from "@/lib/use-babies";
@@ -205,6 +206,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </section>
+
+      <SuggestionsCard babyId={activeBaby.id} />
 
       <MilestonesCard baby={activeBaby} />
 
