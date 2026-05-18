@@ -6,6 +6,7 @@ export type BabyGender = "girl" | "boy" | "unspecified";
 interface ApiBabyOut {
   id: number;
   owner_id: number;
+  owner_plan: "free" | "premium";
   name: string;
   birth_date: string;
   gender: BabyGender;
@@ -26,6 +27,7 @@ function mapBaby(b: ApiBabyOut): Baby {
     name: b.name,
     birthDate: b.birth_date,
     avatar: b.avatar_url ?? undefined,
+    ownerPlan: b.owner_plan,
   };
 }
 
