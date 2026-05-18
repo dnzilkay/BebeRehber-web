@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
+  Crown,
   Droplets,
   Loader2,
   Moon,
@@ -37,9 +38,12 @@ export default function DashboardPage() {
   const babies = useAppStore((s) => s.babies);
   const activeBaby = useActiveBaby();
   const { loading: babiesLoading } = useBabies();
+  const isPremium = user?.plan === "premium";
+  const [rangeDays, setRangeDays] = useState<7 | 30>(7);
+  const effectiveDays = isPremium ? rangeDays : 7;
   const { logs, summary, loading: careLoading, reload } = useCareData(
     activeBaby?.id ?? null,
-    7
+    effectiveDays
   );
 
   useEffect(() => {
@@ -57,12 +61,13 @@ export default function DashboardPage() {
   }
 
   const age = babyAge(activeBaby);
-  const daily = aggregateByDay(logs, 7);
+  const daily = aggregateByDay(logs, effectiveDays);
   const totalSleep = daily.reduce((s, d) => s + d.sleepHours, 0);
   const totalFeedingMl = daily.reduce((s, d) => s + d.feedingMl, 0);
-  const avgSleepHours = totalSleep / 7;
+  const avgSleepHours = totalSleep / effectiveDays;
   const avgFeedingPerDay =
-    daily.reduce((s, d) => s + d.feedingCount, 0) / 7;
+    daily.reduce((s, d) => s + d.feedingCount, 0) / effectiveDays;
+  const rangeLabel = effectiveDays === 7 ? "son 7 gün" : "son 30 gün";
 
   const todaySleepMin = summary?.sleepMinutes ?? 0;
   const todayFeedings = summary?.feedingCount ?? 0;
@@ -138,18 +143,24 @@ export default function DashboardPage() {
         <StatCard
           icon={Activity}
           tone="sun"
-          label="7 gün ortalama"
+          label={`${effectiveDays} gün ortalama`}
           value={`${avgSleepHours.toFixed(1)} sa`}
           trend={`${avgFeedingPerDay.toFixed(1)} besleme / gün`}
         />
       </section>
+
+      <RangeSelector
+        isPremium={isPremium}
+        value={rangeDays}
+        onChange={setRangeDays}
+      />
 
       <section className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Uyku — son 7 gün</CardTitle>
+                <CardTitle>Uyku — {rangeLabel}</CardTitle>
                 <CardDescription>
                   Toplam {totalSleep.toFixed(1)} saat
                 </CardDescription>
@@ -165,8 +176,8 @@ export default function DashboardPage() {
               <EmptyChart label="Henüz uyku kaydın yok" />
             ) : (
               <BarChart
-                data={daily.map((d) => ({
-                  label: d.label,
+                data={daily.map((d, i) => ({
+                  label: chartLabel(d, i, effectiveDays),
                   value: Math.round(d.sleepHours * 10) / 10,
                   tone: "sage",
                 }))}
@@ -180,7 +191,7 @@ export default function DashboardPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Beslenme — son 7 gün</CardTitle>
+                <CardTitle>Beslenme — {rangeLabel}</CardTitle>
                 <CardDescription>
                   Toplam {totalFeedingMl.toLocaleString("tr-TR")} ml
                 </CardDescription>
@@ -195,8 +206,8 @@ export default function DashboardPage() {
               <EmptyChart label="Henüz besleme kaydın yok" />
             ) : (
               <BarChart
-                data={daily.map((d) => ({
-                  label: d.label,
+                data={daily.map((d, i) => ({
+                  label: chartLabel(d, i, effectiveDays),
                   value: d.feedingCount,
                   tone: "peach",
                 }))}
@@ -219,7 +230,8 @@ export default function DashboardPage() {
             <div>
               <CardTitle>Son kayıtlar</CardTitle>
               <CardDescription>
-                Son 7 günün tüm bakım girişleri ({logs.length} kayıt)
+                {rangeLabel.charAt(0).toUpperCase() + rangeLabel.slice(1)}{" "}
+                içindeki tüm bakım girişleri ({logs.length} kayıt)
               </CardDescription>
             </div>
             {careLoading && (
@@ -311,6 +323,87 @@ function describeLog(log: import("@/lib/api-care-logs").CareLog) {
           : "İkisi"
       : null,
   };
+}
+
+function RangeSelector({
+  isPremium,
+  value,
+  onChange,
+}: {
+  isPremium: boolean;
+  value: 7 | 30;
+  onChange: (v: 7 | 30) => void;
+}) {
+  if (!isPremium) {
+    return (
+      <div className="flex flex-col gap-3 rounded-md border border-sun/40 bg-sun/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sun/60 text-ink">
+            <Crown className="h-4 w-4" aria-hidden />
+          </span>
+          <div>
+            <p className="text-sm font-medium text-ink">
+              Premium ile 30 günlük detaylı analiz
+            </p>
+            <p className="text-xs text-ink/65">
+              Free pakette son 7 günü görürsün. Daha uzun dönem grafik ve
+              ortalamalar için Premium'a geç.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/upgrade"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-ink px-3 py-2 text-xs font-semibold text-cashmere transition hover:bg-ink/85"
+        >
+          Premium'a geç
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <span className="text-xs font-medium uppercase tracking-wider text-ink/50">
+        Analiz aralığı
+      </span>
+      <div
+        role="group"
+        aria-label="Analiz aralığı seçimi"
+        className="inline-flex rounded-md border border-ink/15 bg-cashmere p-0.5"
+      >
+        {([7, 30] as const).map((d) => {
+          const active = value === d;
+          return (
+            <button
+              key={d}
+              type="button"
+              onClick={() => onChange(d)}
+              className={`rounded-[5px] px-3 py-1 text-xs font-medium transition ${
+                active
+                  ? "bg-ink text-cashmere"
+                  : "text-ink/65 hover:text-ink"
+              }`}
+              aria-pressed={active}
+            >
+              {d === 7 ? "Hafta" : "Ay"}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function chartLabel(
+  d: { label: string; date: string },
+  index: number,
+  days: number
+): string {
+  if (days <= 7) return d.label;
+  // 30 gün için her 5. günde tarih, gerisi boş (chart kalabalığı azalır)
+  if (index % 5 !== 0 && index !== days - 1) return " ".repeat(index);
+  const dt = new Date(d.date);
+  return `${dt.getDate()}/${dt.getMonth() + 1}`;
 }
 
 function EmptyChart({ label }: { label: string }) {
