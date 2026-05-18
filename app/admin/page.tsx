@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -7,6 +8,8 @@ import {
   Album as AlbumIcon,
   BadgeCheck,
   BookOpen,
+  ChevronRight,
+  Compass,
   Crown,
   Image as ImageIcon,
   Loader2,
@@ -112,6 +115,22 @@ export default function AdminPage() {
       )}
 
       <StatsGrid stats={stats} />
+
+      <Link
+        href="/admin/guides"
+        className="flex items-center gap-3 rounded-md border border-ink/10 bg-cashmere px-4 py-3 transition hover:border-sage/40"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-sage/15 text-sage">
+          <Compass className="h-5 w-5" aria-hidden />
+        </span>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-ink">Rehber yazıları</p>
+          <p className="text-xs text-ink/55">
+            Hamilelik / yenidoğan / 3-6 ay / 6-12 ay / 12+ ay yazılarını yönet
+          </p>
+        </div>
+        <ChevronRight className="h-4 w-4 text-ink/40" aria-hidden />
+      </Link>
 
       <Card>
         <CardHeader>

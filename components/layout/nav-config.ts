@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   BookOpenText,
   Clock,
+  Compass,
   LayoutDashboard,
   Megaphone,
   Users,
@@ -52,6 +53,16 @@ export const navItems: NavItem[] = [
     icon: Clock,
     accent: "serene",
     requires: "premium",
+  },
+  {
+    href: "/guides",
+    title: "Rehber",
+    short: "Rehber",
+    description:
+      "Hamilelik ve bebek gelişimi için yaşa göre uzman içerikler.",
+    icon: Compass,
+    accent: "sage",
+    requires: "free",
   },
   {
     href: "/social",
