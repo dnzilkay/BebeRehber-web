@@ -6,6 +6,11 @@ export interface Baby {
   name: string;
   birthDate: string;
   avatar?: string;
+  /**
+   * Bebek owner'ının plan'ı. Co-parent (kendi plan'ı Free) bir Premium owner
+   * bebeği için Premium UI'ı açabilsin diye sunuluyor.
+   */
+  ownerPlan: "free" | "premium";
 }
 
 export interface User {

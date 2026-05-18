@@ -30,6 +30,7 @@ import { babyAge, babyInitial } from "@/components/baby/baby-utils";
 import { useAppStore, useActiveBaby } from "@/lib/store";
 import { useBabies } from "@/lib/use-babies";
 import { useCareData } from "@/lib/use-care-data";
+import { useIsEffectivelyPremium } from "@/lib/use-effective-plan";
 import { aggregateByDay } from "@/lib/care-aggregations";
 
 export default function DashboardPage() {
@@ -38,7 +39,8 @@ export default function DashboardPage() {
   const babies = useAppStore((s) => s.babies);
   const activeBaby = useActiveBaby();
   const { loading: babiesLoading } = useBabies();
-  const isPremium = user?.plan === "premium";
+  // Aktif bebek bağlamında etkili Premium (owner Premium ise co-parent de Premium görür)
+  const isPremium = useIsEffectivelyPremium();
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
   const effectiveDays = isPremium ? rangeDays : 7;
   const { logs, summary, loading: careLoading, reload } = useCareData(
