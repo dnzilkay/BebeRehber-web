@@ -5,6 +5,7 @@ export type RequiredAccess = "public" | "user" | "premium" | "admin";
 const ROUTE_RULES: { prefix: string; requires: RequiredAccess }[] = [
   { prefix: "/login", requires: "public" },
   { prefix: "/register", requires: "public" },
+  { prefix: "/guides", requires: "public" },
   { prefix: "/upgrade", requires: "user" },
   { prefix: "/onboarding", requires: "user" },
   { prefix: "/dashboard", requires: "user" },
