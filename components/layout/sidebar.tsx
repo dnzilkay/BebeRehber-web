@@ -7,7 +7,7 @@ import { Logo } from "@/components/ui/logo";
 import { BabySwitcher } from "@/components/baby/baby-switcher";
 import { useAppStore } from "@/lib/store";
 import { useBabies } from "@/lib/use-babies";
-import { navItems, accentClasses } from "./nav-config";
+import { accentClasses, visibleNavItems } from "./nav-config";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
@@ -19,6 +19,7 @@ export function Sidebar() {
 
   const showPremiumCard = user && user.plan === "free";
   const showBabySection = !!user;
+  const items = visibleNavItems(user);
 
   return (
     <aside
@@ -36,11 +37,13 @@ export function Sidebar() {
       )}
 
       <nav className="flex-1 px-3 pb-6">
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink/40">
-          Modüller
-        </p>
+        {items.length > 0 && (
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink/40">
+            Modüller
+          </p>
+        )}
         <ul className="space-y-1">
-          {navItems.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);

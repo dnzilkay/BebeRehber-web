@@ -96,6 +96,7 @@ export async function fetchCurrentUser(token: string): Promise<User> {
 
 export const DEMO_CREDENTIALS = [
   { label: "Premium ebeveyn", email: "deniz@example.com", password: "demo1234" },
+  { label: "Premium 2. ebeveyn", email: "mehmet@example.com", password: "demo1234" },
   { label: "Free kullanıcı", email: "free@example.com", password: "demo1234" },
   { label: "Yönetici", email: "admin@example.com", password: "demo1234" },
 ];

@@ -6,14 +6,14 @@ const ROUTE_RULES: { prefix: string; requires: RequiredAccess }[] = [
   { prefix: "/login", requires: "public" },
   { prefix: "/register", requires: "public" },
   { prefix: "/guides", requires: "public" },
+  { prefix: "/modules", requires: "public" },
   { prefix: "/upgrade", requires: "user" },
   { prefix: "/onboarding", requires: "user" },
   { prefix: "/dashboard", requires: "user" },
   { prefix: "/journal", requires: "user" },
   { prefix: "/timeline", requires: "user" }, // server 403 → in-page paywall
-  { prefix: "/invite", requires: "user" }, // login değilse sayfa kendi redirect eder
+  { prefix: "/invite", requires: "public" }, // sayfa kendi içinde CTA gösteriyor
   { prefix: "/community", requires: "premium" },
-  { prefix: "/social", requires: "admin" },
   { prefix: "/admin", requires: "admin" },
 ];
 

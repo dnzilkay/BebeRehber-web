@@ -2,7 +2,19 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Baby as BabyIcon, Heart, Loader2, Sparkles } from "lucide-react";
+import Link from "next/link";
+import {
+  Baby as BabyIcon,
+  BellRing,
+  BookOpenText,
+  Compass,
+  Crown,
+  Heart,
+  Loader2,
+  Moon,
+  Sparkles,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { Input, Label } from "@/components/ui/input";
 import { useAppStore } from "@/lib/store";
@@ -15,10 +27,52 @@ const GENDERS: { value: BabyGender; label: string; tone: string }[] = [
   { value: "unspecified", label: "Belirtmek istemiyorum", tone: "bg-ink/[0.05] text-ink/70" },
 ];
 
+interface FeatureItem {
+  icon: LucideIcon;
+  title: string;
+  body: string;
+  tone: "sage" | "peach" | "serene" | "sun";
+}
+
+const FEATURES: FeatureItem[] = [
+  {
+    icon: Moon,
+    title: "Günlük bakım kayıtları",
+    body: "Uyku, beslenme ve bez değişimini saniyeler içinde kaydet; bugün ortalamayı gör.",
+    tone: "sage",
+  },
+  {
+    icon: BookOpenText,
+    title: "Dijital günlük",
+    body: "Fotoğraflar, notlar ve önemli anlarını albümler altında topla.",
+    tone: "peach",
+  },
+  {
+    icon: BellRing,
+    title: "Hatırlatıcılar",
+    body: "Aşı zamanları, doktor randevuları ve rutin kontroller hiç kaçmasın.",
+    tone: "serene",
+  },
+  {
+    icon: Compass,
+    title: "Yaşa göre rehber",
+    body: "Hamilelik ve 0-12+ ay dönemlerine özel uzman içeriklere ücretsiz eriş.",
+    tone: "sun",
+  },
+];
+
+const TONE_CLASSES = {
+  sage: "bg-sage/15 text-sage",
+  peach: "bg-peach/40 text-ink",
+  serene: "bg-serene/30 text-ink",
+  sun: "bg-sun/50 text-ink",
+} as const;
+
 export default function OnboardingPage() {
   const router = useRouter();
   const params = useSearchParams();
   const token = useAppStore((s) => s.token);
+  const user = useAppStore((s) => s.user);
   const setBabies = useAppStore((s) => s.setBabies);
   const setActiveBabyId = useAppStore((s) => s.setActiveBabyId);
   const existingBabies = useAppStore((s) => s.babies);
@@ -30,6 +84,8 @@ export default function OnboardingPage() {
   const [loading, setLoading] = useState(false);
 
   const next = params.get("next") ?? "/dashboard";
+  const isFirstBaby = !existingBabies || existingBabies.length === 0;
+  const greeting = user?.name?.split(" ")[0] ?? "ebeveyn";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,23 +120,90 @@ export default function OnboardingPage() {
         </span>
       </header>
 
-      <section className="overflow-hidden rounded-xl border border-ink/5 bg-gradient-to-br from-sage/15 via-cashmere to-peach/20 p-8 shadow-soft md:p-10">
+      <section className="relative overflow-hidden rounded-xl border border-ink/5 bg-gradient-to-br from-sage/15 via-cashmere to-peach/20 p-8 shadow-soft md:p-10">
         <div className="bg-grain pointer-events-none absolute inset-0 opacity-50" />
         <div className="relative max-w-xl">
           <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md bg-peach/40">
             <BabyIcon className="h-5 w-5 text-ink" aria-hidden />
           </div>
           <h1 className="font-heading text-3xl font-bold leading-tight text-balance text-ink md:text-4xl">
-            Bebeğini tanıyalım.
+            Hoş geldin {greeting}, BebeRehber'e başlayalım.
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink/70 md:text-base">
-            Bakım kayıtları, gelişim notları ve hatırlatıcılar bebeğin profiline
-            bağlı. Birkaç saniye sürer; sonra istediğin zaman değiştirebilirsin.
+          <p className="mt-3 text-sm leading-relaxed text-ink/70 md:text-base">
+            BebeRehber, bebeğinin günlük bakımını, gelişim anlarını ve önemli
+            hatırlatıcıları tek bir yerde topluyor. Önce kısaca neler
+            yapabileceğine bakalım; ardından bebeğini tanıtıp başlayalım.
           </p>
         </div>
       </section>
 
-      <section className="rounded-xl border border-ink/5 bg-cashmere p-6 shadow-soft md:p-8">
+      <section aria-label="Öne çıkan özellikler" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading text-lg font-semibold text-ink">
+            Seni neler bekliyor?
+          </h2>
+          <span className="text-xs font-medium text-ink/50">Free pakette</span>
+        </div>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {FEATURES.map((f) => (
+            <li
+              key={f.title}
+              className="flex gap-3 rounded-xl border border-ink/5 bg-cashmere p-4 shadow-soft"
+            >
+              <span
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                  TONE_CLASSES[f.tone]
+                )}
+              >
+                <f.icon className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink">{f.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink/65">
+                  {f.body}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {user?.plan === "free" && (
+        <Link
+          href="/upgrade"
+          className="flex items-start gap-3 rounded-xl border border-sun/40 bg-gradient-to-br from-sun/30 to-peach/15 p-4 transition hover:shadow-soft"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sun/60 text-ink">
+            <Crown className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-ink">
+              Premium ile sınırsız geçmiş, detaylı analiz ve aile paylaşımı
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink/65">
+              Kişiselleştirilmiş öneriler, topluluk portalı ve birden fazla
+              ebeveynin ortak erişimi Premium pakette yer alır — istediğin
+              zaman geçebilirsin.
+            </p>
+          </div>
+        </Link>
+      )}
+
+      <section
+        aria-label="Bebek profili"
+        className="rounded-xl border border-ink/5 bg-cashmere p-6 shadow-soft md:p-8"
+      >
+        <div className="mb-5">
+          <h2 className="font-heading text-lg font-semibold text-ink">
+            {isFirstBaby ? "Şimdi bebeğini tanıt" : "Yeni bir bebek ekle"}
+          </h2>
+          <p className="mt-1 text-xs text-ink/55">
+            Bakım kayıtları, gelişim notları ve hatırlatıcılar bu profile bağlı
+            olur. Bilgileri sonradan düzenleyebilirsin.
+          </p>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="name">Bebeğin adı</Label>

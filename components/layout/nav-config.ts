@@ -4,10 +4,10 @@ import {
   Clock,
   Compass,
   LayoutDashboard,
-  Megaphone,
   Users,
   ShieldCheck,
 } from "lucide-react";
+import type { User } from "@/lib/store";
 
 export type Plan = "free" | "premium" | "admin";
 
@@ -65,16 +65,6 @@ export const navItems: NavItem[] = [
     requires: "free",
   },
   {
-    href: "/social",
-    title: "Sosyal Medya Yönetimi",
-    short: "Sosyal",
-    description:
-      "Marka içeriklerini planla, yayınla ve etkileşimi takip et.",
-    icon: Megaphone,
-    accent: "peach",
-    requires: "admin",
-  },
-  {
     href: "/community",
     title: "Topluluk Portalı",
     short: "Topluluk",
@@ -95,6 +85,20 @@ export const navItems: NavItem[] = [
     requires: "admin",
   },
 ];
+
+/**
+ * Sidebar / mobil nav'da kullanıcıya göre filtrelenmiş modül listesi:
+ * - Giriş yapılmamışsa hiçbir modül gösterilme (sidebar boş kalır).
+ * - Admin-only modüller (örn. Admin Panel, Sosyal Medya) sadece role===admin'e.
+ * - Premium modüller Free user'a da görünür; tıklayınca paywall ekranı gelir.
+ */
+export function visibleNavItems(user: User | null): NavItem[] {
+  if (!user) return [];
+  return navItems.filter((item) => {
+    if (item.requires === "admin") return user.role === "admin";
+    return true;
+  });
+}
 
 export const accentClasses: Record<
   NavItem["accent"],
