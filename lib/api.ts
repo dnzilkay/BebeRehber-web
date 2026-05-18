@@ -65,9 +65,7 @@ export async function apiFetch<T = unknown>(
 
   if (!response.ok) {
     const message =
-      (data && typeof data === "object" && "detail" in data
-        ? String((data as { detail: unknown }).detail)
-        : null) ?? `İstek başarısız (${response.status})`;
+      extractDetail(data) ?? `İstek başarısız (${response.status})`;
     throw new ApiError(message, response.status, data);
   }
 
@@ -80,6 +78,32 @@ function safeJson(text: string): unknown {
   } catch {
     return text;
   }
+}
+
+/**
+ * FastAPI hata gövdesini okunabilir bir mesaja çevir.
+ * `detail` string olabilir (manuel HTTPException) veya pydantic validation
+ * array'i: [{type, loc, msg, input, ctx?}]. Array durumunda mesajları " • "
+ * ile birleştiririz; her zaman `String([object])` yapıp `[object Object]`
+ * dönmeyiz.
+ */
+function extractDetail(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("detail" in data)) return null;
+  const detail = (data as { detail: unknown }).detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object" && "msg" in item) {
+          return String((item as { msg: unknown }).msg);
+        }
+        return null;
+      })
+      .filter((s): s is string => Boolean(s));
+    if (parts.length > 0) return parts.join(" • ");
+  }
+  return null;
 }
 
 export const api = {

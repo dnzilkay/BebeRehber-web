@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, LogOut, Menu, Search, Settings, Sparkles, UserCircle } from "lucide-react";
+import { LogOut, Menu, Sparkles, UserCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/logo";
 import { PlanBadge } from "@/components/ui/badge";
 import { useAppStore } from "@/lib/store";
 import { useHydrated } from "@/lib/use-hydrated";
-import { navItems, accentClasses } from "./nav-config";
+import { accentClasses, visibleNavItems } from "./nav-config";
 import { cn } from "@/lib/utils";
 
 const titleByPath: Record<string, { title: string; subtitle?: string }> = {
@@ -16,10 +16,6 @@ const titleByPath: Record<string, { title: string; subtitle?: string }> = {
   "/dashboard": {
     title: "Dashboard",
     subtitle: "Bebeğinin uyku, beslenme ve gelişim özeti.",
-  },
-  "/social": {
-    title: "Sosyal Medya Yönetimi",
-    subtitle: "İçerik takvimi ve etkileşim takibi.",
   },
   "/community": {
     title: "Topluluk Portalı",
@@ -44,6 +40,8 @@ export function Topbar() {
   const logout = useAppStore((s) => s.logout);
 
   const meta = titleByPath[pathname] ?? { title: "BebeRehber" };
+  // Anonim ziyaretçide sidebar gizli — Topbar'da Logo her boyutta görünmeli.
+  const sidebarVisible = hydrated && !!user;
 
   function handleLogout() {
     logout();
@@ -53,52 +51,36 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-ink/5 bg-cashmere/85 backdrop-blur">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Menüyü aç/kapat"
-          aria-expanded={mobileOpen}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink/70 hover:bg-ink/5 hover:text-ink lg:hidden"
-        >
-          <Menu className="h-5 w-5" aria-hidden />
-        </button>
+        {sidebarVisible && (
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Menüyü aç/kapat"
+            aria-expanded={mobileOpen}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink/70 hover:bg-ink/5 hover:text-ink lg:hidden"
+          >
+            <Menu className="h-5 w-5" aria-hidden />
+          </button>
+        )}
 
-        <div className="lg:hidden">
+        <div className={sidebarVisible ? "lg:hidden" : "flex items-center"}>
+          {/* Logo zaten kendi içinde <Link href="/"> sarar — burada tekrar
+              sarmamak için sade div. */}
           <Logo size="sm" />
         </div>
 
-        <div className="hidden flex-col leading-tight lg:flex">
-          <h1 className="font-heading text-lg font-semibold text-ink">
-            {meta.title}
-          </h1>
-          {meta.subtitle && (
-            <p className="text-xs text-ink/55">{meta.subtitle}</p>
-          )}
-        </div>
+        {sidebarVisible && (
+          <div className="hidden flex-col leading-tight lg:flex">
+            <h1 className="font-heading text-lg font-semibold text-ink">
+              {meta.title}
+            </h1>
+            {meta.subtitle && (
+              <p className="text-xs text-ink/55">{meta.subtitle}</p>
+            )}
+          </div>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
-          {hydrated && user && (
-            <button
-              type="button"
-              aria-label="Ara"
-              className="hidden h-9 items-center gap-2 rounded-md border border-ink/10 bg-cashmere px-3 text-xs text-ink/55 transition hover:border-sage/40 hover:text-ink md:inline-flex"
-            >
-              <Search className="h-3.5 w-3.5" aria-hidden />
-              Ara
-            </button>
-          )}
-
-          {hydrated && user && (
-            <button
-              type="button"
-              aria-label="Bildirimler"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-ink/70 hover:bg-ink/5 hover:text-ink"
-            >
-              <Bell className="h-4 w-4" aria-hidden />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-peach" />
-            </button>
-          )}
-
           {hydrated && !user && (
             <div className="flex items-center gap-2">
               <Link
@@ -134,7 +116,7 @@ export function Topbar() {
           className="border-t border-ink/5 bg-cashmere px-4 py-3 lg:hidden"
         >
           <ul className="space-y-1">
-            {navItems.map((item) => {
+            {visibleNavItems(user).map((item) => {
               const Icon = item.icon;
               const active =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -237,8 +219,15 @@ function UserMenu({ name, email, plan, role, onLogout }: UserMenuProps) {
             )}
           </div>
           <div className="py-1">
-            <MenuItem icon={UserCircle} label="Profilim" />
-            <MenuItem icon={Settings} label="Ayarlar" />
+            <Link
+              href="/profile"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-3 px-4 py-2 text-sm text-ink/80 transition hover:bg-ink/[0.04]"
+            >
+              <UserCircle className="h-4 w-4 text-ink/60" aria-hidden />
+              Profilim
+            </Link>
             {plan === "free" && (
               <Link
                 href="/upgrade"
@@ -271,21 +260,3 @@ function UserMenu({ name, email, plan, role, onLogout }: UserMenuProps) {
   );
 }
 
-function MenuItem({
-  icon: Icon,
-  label,
-}: {
-  icon: typeof UserCircle;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      className="flex w-full items-center gap-3 px-4 py-2 text-sm text-ink/80 transition hover:bg-ink/[0.04]"
-    >
-      <Icon className="h-4 w-4 text-ink/60" aria-hidden />
-      {label}
-    </button>
-  );
-}

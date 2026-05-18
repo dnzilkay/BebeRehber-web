@@ -16,6 +16,7 @@ import {
   type Suggestion,
 } from "@/lib/api-suggestions";
 import { useAppStore } from "@/lib/store";
+import { useIsEffectivelyPremium } from "@/lib/use-effective-plan";
 
 interface SuggestionsCardProps {
   babyId: string;
@@ -24,7 +25,7 @@ interface SuggestionsCardProps {
 export function SuggestionsCard({ babyId }: SuggestionsCardProps) {
   const token = useAppStore((s) => s.token);
   const user = useAppStore((s) => s.user);
-  const isPremium = user?.plan === "premium";
+  const isPremium = useIsEffectivelyPremium();
 
   const [items, setItems] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(false);
