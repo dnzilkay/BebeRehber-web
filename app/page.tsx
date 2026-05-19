@@ -39,6 +39,7 @@ import { aggregateByDay } from "@/lib/care-aggregations";
 import { babyAge, babyInitial } from "@/components/baby/baby-utils";
 import { MODULE_LIST } from "@/lib/modules-content";
 import { useEffectivePlan } from "@/lib/use-effective-plan";
+import { actorLabel } from "@/lib/actor";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
@@ -624,6 +625,12 @@ function RemindersPreview({ babyId }: { babyId: string }) {
                     day: "numeric",
                     month: "short",
                   })}
+                  {r.createdBy && (
+                    <span className="text-ink/40">
+                      {" "}
+                      · {actorLabel(r.createdBy)}
+                    </span>
+                  )}
                 </p>
               </div>
             </li>
@@ -688,6 +695,12 @@ function MilestonesPreview({ babyId }: { babyId: string }) {
                     month: "short",
                     year: "numeric",
                   })}
+                  {m.createdBy && (
+                    <span className="text-ink/40">
+                      {" "}
+                      · {actorLabel(m.createdBy)}
+                    </span>
+                  )}
                 </p>
               </div>
             </li>

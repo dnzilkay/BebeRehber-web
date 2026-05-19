@@ -20,6 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  RELATIONSHIP_LABELS,
   createInvite,
   removeMember,
   type BabyInvite,
@@ -202,6 +203,13 @@ export function FamilyCard({ babyId, isPremium }: FamilyCardProps) {
                         className="h-3 w-3 text-sage"
                         aria-label="Sahip"
                       />
+                    )}
+                    {m.relationship && (
+                      <span className="rounded-md bg-ink/[0.04] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink/65">
+                        {m.relationship === "other"
+                          ? m.relationshipLabel || "Diğer"
+                          : RELATIONSHIP_LABELS[m.relationship]}
+                      </span>
                     )}
                   </p>
                   <p className="truncate text-xs text-ink/50">{m.userEmail}</p>

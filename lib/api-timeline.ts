@@ -73,6 +73,7 @@ function mapMedia(m: ApiMedia): MediaAsset {
     durationSec: m.duration_sec,
     url: m.url,
     createdAt: m.created_at,
+    createdBy: null, // Timeline endpoint'i şu an actor döndürmüyor
   };
 }
 

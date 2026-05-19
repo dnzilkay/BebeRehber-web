@@ -1,4 +1,6 @@
 import { ApiError, api } from "./api";
+import { mapActor, type Actor } from "./actor";
+import type { BabyRelationship } from "./api-baby-sharing";
 
 export type ReminderKind = "vaccine" | "appointment" | "general";
 
@@ -11,6 +13,14 @@ export interface Reminder {
   note: string | null;
   completedAt: string | null;
   createdAt: string;
+  createdBy: Actor | null;
+}
+
+interface ApiActor {
+  id: number;
+  name: string;
+  relationship: BabyRelationship | null;
+  relationship_label: string | null;
 }
 
 interface ApiReminder {
@@ -22,6 +32,7 @@ interface ApiReminder {
   note: string | null;
   completed_at: string | null;
   created_at: string;
+  created_by: ApiActor | null;
 }
 
 function map(r: ApiReminder): Reminder {
@@ -34,6 +45,7 @@ function map(r: ApiReminder): Reminder {
     note: r.note,
     completedAt: r.completed_at,
     createdAt: r.created_at,
+    createdBy: mapActor(r.created_by),
   };
 }
 

@@ -31,6 +31,7 @@ import { useAppStore, useActiveBaby } from "@/lib/store";
 import { useBabies } from "@/lib/use-babies";
 import { useCareData } from "@/lib/use-care-data";
 import { useIsEffectivelyPremium } from "@/lib/use-effective-plan";
+import { actorLabel } from "@/lib/actor";
 import { aggregateByDay } from "@/lib/care-aggregations";
 
 export default function DashboardPage() {
@@ -261,6 +262,7 @@ export default function DashboardPage() {
 
 function LogRow({ log }: { log: import("@/lib/api-care-logs").CareLog }) {
   const meta = describeLog(log);
+  const author = actorLabel(log.createdBy);
   return (
     <li className="flex items-center gap-3 rounded-md border border-ink/5 bg-cashmere px-3 py-2.5">
       <span
@@ -277,6 +279,7 @@ function LogRow({ log }: { log: import("@/lib/api-care-logs").CareLog }) {
             hour: "2-digit",
             minute: "2-digit",
           })}
+          {author && <span className="text-ink/40"> · {author}</span>}
         </p>
       </div>
       {meta.detail && (

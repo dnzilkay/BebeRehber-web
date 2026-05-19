@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Baby as BabyIcon,
   CheckCircle2,
@@ -36,7 +36,14 @@ import {
   listBabies,
   updateBaby,
 } from "@/lib/api-babies";
-import { acceptInvite } from "@/lib/api-baby-sharing";
+import {
+  RELATIONSHIP_LABELS,
+  acceptInvite,
+  listMembers,
+  updateMyRelationship,
+  type BabyMember,
+  type BabyRelationship,
+} from "@/lib/api-baby-sharing";
 import { babyAge, babyInitial } from "@/components/baby/baby-utils";
 import { cn } from "@/lib/utils";
 
@@ -149,6 +156,8 @@ export default function ProfilePage() {
 
       <InviteCodeSection />
 
+      <MyRelationshipSection />
+
       <BabiesSection />
 
       <Card className="border-peach/40">
@@ -169,6 +178,170 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+// ============================================================================
+// Bu bebek için ben kimim? (anne / baba / bakıcı / büyükanne / büyükbaba / diğer)
+// ============================================================================
+
+const RELATIONSHIP_OPTIONS: BabyRelationship[] = [
+  "mother",
+  "father",
+  "caregiver",
+  "grandmother",
+  "grandfather",
+  "other",
+];
+
+function MyRelationshipSection() {
+  const token = useAppStore((s) => s.token);
+  const user = useAppStore((s) => s.user);
+  const activeBabyId = useAppStore((s) => s.activeBabyId);
+  const babies = useAppStore((s) => s.babies);
+  const activeBaby = babies?.find((b) => b.id === activeBabyId) ?? null;
+
+  const [member, setMember] = useState<BabyMember | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [otherLabel, setOtherLabel] = useState("");
+
+  // Aktif bebek için kullanıcının member kaydını çek
+  async function refresh() {
+    if (!token || !activeBabyId || !user) {
+      setMember(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const members = await listMembers(token, activeBabyId);
+      const me = members.find((m) => String(m.userId) === user.id) ?? null;
+      setMember(me);
+      setOtherLabel(me?.relationshipLabel ?? "");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Yüklenemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, activeBabyId, user?.id]);
+
+  async function pick(rel: BabyRelationship | null) {
+    if (!token || !activeBabyId) return;
+    setSaving(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const updated = await updateMyRelationship(token, activeBabyId, {
+        relationship: rel,
+        relationshipLabel: rel === "other" ? otherLabel.trim() || null : null,
+      });
+      setMember(updated);
+      setSuccess("İlişki güncellendi.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Güncellenemedi.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!activeBaby) {
+    return null; // bebek yoksa bu section anlamsız
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sage/15 text-sage">
+            <UserIcon className="h-5 w-5" aria-hidden />
+          </span>
+          <div>
+            <CardTitle>{activeBaby.name} için sen kimsin?</CardTitle>
+            <CardDescription>
+              Bebeğin profiline rolünle birlikte görüneceksin. Diğer veliler
+              hangi kaydı kim girdiğini görür.
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {loading && !member ? (
+          <div className="flex items-center gap-2 py-2 text-sm text-ink/55">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Yükleniyor…
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+              {RELATIONSHIP_OPTIONS.map((rel) => {
+                const active = member?.relationship === rel;
+                return (
+                  <button
+                    key={rel}
+                    type="button"
+                    disabled={saving}
+                    onClick={() => pick(rel)}
+                    className={cn(
+                      "rounded-md border px-3 py-2 text-sm font-medium transition disabled:opacity-60",
+                      active
+                        ? "border-sage/60 bg-sage/10 text-ink"
+                        : "border-ink/10 bg-cashmere text-ink/70 hover:border-sage/30"
+                    )}
+                  >
+                    {RELATIONSHIP_LABELS[rel]}
+                  </button>
+                );
+              })}
+            </div>
+            {member?.relationship === "other" && (
+              <div className="mt-3 flex flex-col gap-2 md:flex-row">
+                <Input
+                  value={otherLabel}
+                  onChange={(e) => setOtherLabel(e.target.value)}
+                  placeholder="Örn. Vaftiz annesi"
+                  maxLength={60}
+                  className="flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => pick("other")}
+                  disabled={saving || otherLabel.trim().length < 2}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-sage px-4 py-2 text-sm font-semibold text-cashmere shadow-soft transition hover:bg-sage/90 disabled:opacity-60"
+                >
+                  Kaydet
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => pick(null)}
+              disabled={saving || !member?.relationship}
+              className="mt-3 text-xs font-medium text-ink/55 transition hover:text-ink disabled:opacity-40"
+            >
+              Temizle
+            </button>
+            {error && (
+              <p className="mt-2 rounded-md border border-peach/50 bg-peach/15 px-3 py-2 text-xs font-medium text-ink">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className="mt-2 rounded-md border border-sage/40 bg-sage/10 px-3 py-2 text-xs font-medium text-ink">
+                {success}
+              </p>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

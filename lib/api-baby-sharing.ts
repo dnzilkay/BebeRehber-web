@@ -2,11 +2,30 @@ import { ApiError, api } from "./api";
 
 export type BabyMemberRole = "owner" | "co_parent";
 
+export type BabyRelationship =
+  | "mother"
+  | "father"
+  | "caregiver"
+  | "grandmother"
+  | "grandfather"
+  | "other";
+
+export const RELATIONSHIP_LABELS: Record<BabyRelationship, string> = {
+  mother: "Anne",
+  father: "Baba",
+  caregiver: "Bakıcı",
+  grandmother: "Büyükanne",
+  grandfather: "Büyükbaba",
+  other: "Diğer",
+};
+
 export interface BabyMember {
   userId: number;
   userName: string;
   userEmail: string;
   role: BabyMemberRole;
+  relationship: BabyRelationship | null;
+  relationshipLabel: string | null;
   createdAt: string;
 }
 
@@ -27,6 +46,8 @@ interface ApiMember {
   user_name: string;
   user_email: string;
   role: BabyMemberRole;
+  relationship: BabyRelationship | null;
+  relationship_label: string | null;
   created_at: string;
 }
 
@@ -48,8 +69,30 @@ function mapMember(m: ApiMember): BabyMember {
     userName: m.user_name,
     userEmail: m.user_email,
     role: m.role,
+    relationship: m.relationship,
+    relationshipLabel: m.relationship_label,
     createdAt: m.created_at,
   };
+}
+
+export async function updateMyRelationship(
+  token: string,
+  babyId: string,
+  input: { relationship: BabyRelationship | null; relationshipLabel?: string | null }
+): Promise<BabyMember> {
+  try {
+    const r = await api.patch<ApiMember>(
+      `/babies/${babyId}/members/me/relationship`,
+      {
+        relationship: input.relationship,
+        relationship_label: input.relationshipLabel ?? null,
+      },
+      { token }
+    );
+    return mapMember(r);
+  } catch (err) {
+    throw humanError(err, "İlişki güncellenemedi.");
+  }
 }
 
 function humanError(err: unknown, fallback: string): Error {
