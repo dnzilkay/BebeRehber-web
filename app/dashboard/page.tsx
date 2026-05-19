@@ -11,6 +11,7 @@ import {
   Moon,
   Plus,
   Sparkles,
+  Trash2,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ import {
 import { Badge, PlanBadge } from "@/components/ui/badge";
 import { BarChart } from "@/components/charts/bar-chart";
 import { CareQuickAdd } from "@/components/care/care-quick-add";
+import { deleteCareLog } from "@/lib/api-care-logs";
 import { MilestonesCard } from "@/components/milestones/milestones-card";
 import { RemindersCard } from "@/components/reminders/reminders-card";
 import { SuggestionsCard } from "@/components/suggestions/suggestions-card";
@@ -114,7 +116,11 @@ export default function DashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CareQuickAdd babyId={activeBaby.id} onAdded={reload} />
+          <CareQuickAdd
+            babyId={activeBaby.id}
+            onAdded={reload}
+            recentLogs={logs}
+          />
         </CardContent>
       </Card>
 
@@ -250,7 +256,12 @@ export default function DashboardPage() {
           ) : (
             <ul className="space-y-2">
               {logs.slice(0, 8).map((log) => (
-                <LogRow key={log.id} log={log} />
+                <LogRow
+                  key={log.id}
+                  log={log}
+                  babyId={activeBaby.id}
+                  onDeleted={reload}
+                />
               ))}
             </ul>
           )}
@@ -260,11 +271,36 @@ export default function DashboardPage() {
   );
 }
 
-function LogRow({ log }: { log: import("@/lib/api-care-logs").CareLog }) {
+function LogRow({
+  log,
+  babyId,
+  onDeleted,
+}: {
+  log: import("@/lib/api-care-logs").CareLog;
+  babyId: string;
+  onDeleted: () => void;
+}) {
+  const token = useAppStore((s) => s.token);
   const meta = describeLog(log);
   const author = actorLabel(log.createdBy);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!token) return;
+    if (!confirm(`${meta.title} kaydı silinsin mi?`)) return;
+    setDeleting(true);
+    try {
+      await deleteCareLog(token, babyId, log.id);
+      onDeleted();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Silinemedi.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
-    <li className="flex items-center gap-3 rounded-md border border-ink/5 bg-cashmere px-3 py-2.5">
+    <li className="group flex items-center gap-3 rounded-md border border-ink/5 bg-cashmere px-3 py-2.5">
       <span
         className={`flex h-9 w-9 items-center justify-center rounded-md ${meta.tone}`}
       >
@@ -287,6 +323,19 @@ function LogRow({ log }: { log: import("@/lib/api-care-logs").CareLog }) {
           {meta.detail}
         </Badge>
       )}
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={deleting}
+        aria-label={`${meta.title} kaydını sil`}
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink/40 opacity-0 transition hover:bg-peach/30 hover:text-ink group-hover:opacity-100 disabled:opacity-30 md:focus:opacity-100"
+      >
+        {deleting ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+        ) : (
+          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+        )}
+      </button>
     </li>
   );
 }

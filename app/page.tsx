@@ -409,7 +409,7 @@ function EmptyBabyCta() {
 }
 
 function BabyOverviewSection({ baby }: { baby: import("@/lib/store").Baby }) {
-  const { summary, loading, reload } = useCareData(baby.id, 1);
+  const { logs, summary, loading, reload } = useCareData(baby.id, 1);
   const age = babyAge(baby);
 
   const todaySleepMin = summary?.sleepMinutes ?? 0;
@@ -442,7 +442,7 @@ function BabyOverviewSection({ baby }: { baby: import("@/lib/store").Baby }) {
             Detayı aç →
           </Link>
         </div>
-        <CareQuickAdd babyId={baby.id} onAdded={reload} />
+        <CareQuickAdd babyId={baby.id} onAdded={reload} recentLogs={logs} />
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">

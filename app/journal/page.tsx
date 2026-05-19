@@ -10,6 +10,7 @@ import {
   Download,
   ImagePlus,
   Loader2,
+  Play,
   Plus,
   Sparkles,
   Trash2,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { downloadExport } from "@/lib/api-timeline";
 import { FamilyCard } from "@/components/journal/family-card";
+import { Lightbox } from "@/components/ui/lightbox";
 import {
   Card,
   CardContent,
@@ -709,6 +711,7 @@ function EntryRow({
   onChange: () => void;
 }) {
   const albumName = albums.find((a) => a.id === entry.albumId)?.name;
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   async function handleDelete() {
     if (!confirm(`"${entry.title}" silinsin mi? Tüm medya da silinir.`)) return;
@@ -716,7 +719,7 @@ function EntryRow({
       await deleteEntry(token, babyId, entry.id);
       onChange();
     } catch (err) {
-      console.error(err);
+      alert(err instanceof Error ? err.message : "Silinemedi.");
     }
   }
 
@@ -726,7 +729,7 @@ function EntryRow({
       await deleteMedia(token, babyId, entry.id, m.id);
       onChange();
     } catch (err) {
-      console.error(err);
+      alert(err instanceof Error ? err.message : "Silinemedi.");
     }
   }
 
@@ -768,10 +771,29 @@ function EntryRow({
 
       {entry.media.length > 0 && (
         <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-          {entry.media.map((m) => (
-            <MediaTile key={m.id} media={m} onDelete={() => handleDeleteMedia(m)} />
+          {entry.media.map((m, i) => (
+            <MediaTile
+              key={m.id}
+              media={m}
+              onOpen={() => setLightboxIndex(i)}
+              onDelete={() => handleDeleteMedia(m)}
+            />
           ))}
         </div>
+      )}
+
+      {lightboxIndex !== null && entry.media.length > 0 && (
+        <Lightbox
+          media={entry.media.map((m) => ({
+            id: m.id,
+            url: m.url,
+            kind: m.kind,
+            alt: entry.title,
+          }))}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={setLightboxIndex}
+        />
       )}
     </li>
   );
@@ -779,37 +801,58 @@ function EntryRow({
 
 function MediaTile({
   media,
+  onOpen,
   onDelete,
 }: {
   media: MediaAsset;
+  onOpen: () => void;
   onDelete: () => void;
 }) {
   return (
     <div className="group relative aspect-square overflow-hidden rounded-md border border-ink/5 bg-ink/[0.03]">
-      {media.kind === "image" ? (
-        <Image
-          src={media.url}
-          alt=""
-          fill
-          sizes="(max-width: 768px) 50vw, 25vw"
-          unoptimized
-          className="object-cover"
-        />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-ink/5">
-          <Video className="h-8 w-8 text-ink/40" aria-hidden />
-          <video
-            src={media.url}
-            controls
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-      )}
       <button
         type="button"
-        onClick={onDelete}
+        onClick={onOpen}
+        aria-label={media.kind === "image" ? "Fotoğrafı büyüt" : "Videoyu oynat"}
+        className="absolute inset-0 z-0 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+      >
+        {media.kind === "image" ? (
+          <Image
+            src={media.url}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 50vw, 25vw"
+            unoptimized
+            className="object-cover transition group-hover:scale-105"
+          />
+        ) : (
+          <>
+            <video
+              src={media.url}
+              muted
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <span className="absolute inset-0 flex items-center justify-center bg-ink/30 transition group-hover:bg-ink/40">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-cashmere/90 text-ink shadow-soft">
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+              </span>
+            </span>
+            <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-ink/55 px-1.5 py-0.5 text-[10px] font-semibold text-cashmere">
+              <Video className="h-2.5 w-2.5" aria-hidden /> Video
+            </span>
+          </>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
         aria-label="Medyayı sil"
-        className="absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-md bg-cashmere/90 text-ink/70 opacity-0 transition group-hover:opacity-100 hover:bg-peach/40 hover:text-ink"
+        className="absolute right-1 top-1 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md bg-cashmere/90 text-ink/70 opacity-0 transition group-hover:opacity-100 hover:bg-peach/40 hover:text-ink"
       >
         <Trash2 className="h-3.5 w-3.5" aria-hidden />
       </button>
