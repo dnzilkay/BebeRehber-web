@@ -1,4 +1,6 @@
 import { ApiError, api, apiFetch, API_BASE_URL } from "./api";
+import { mapActor, type Actor } from "./actor";
+import type { BabyRelationship } from "./api-baby-sharing";
 import { useAppStore } from "./store";
 
 export type MediaKind = "image" | "video";
@@ -21,6 +23,7 @@ export interface MediaAsset {
   durationSec: number | null;
   url: string;
   createdAt: string;
+  createdBy: Actor | null;
 }
 
 export interface JournalEntry {
@@ -31,6 +34,7 @@ export interface JournalEntry {
   body: string | null;
   occurredOn: string; // YYYY-MM-DD
   createdAt: string;
+  createdBy: Actor | null;
   media: MediaAsset[];
 }
 
@@ -45,6 +49,13 @@ interface ApiAlbum {
   created_at: string;
 }
 
+interface ApiActor {
+  id: number;
+  name: string;
+  relationship: BabyRelationship | null;
+  relationship_label: string | null;
+}
+
 interface ApiMedia {
   id: number;
   entry_id: number;
@@ -54,6 +65,7 @@ interface ApiMedia {
   duration_sec: number | null;
   url: string;
   created_at: string;
+  created_by: ApiActor | null;
 }
 
 interface ApiEntry {
@@ -64,6 +76,7 @@ interface ApiEntry {
   body: string | null;
   occurred_on: string;
   created_at: string;
+  created_by: ApiActor | null;
   media: ApiMedia[];
 }
 
@@ -88,6 +101,7 @@ function mapMedia(m: ApiMedia): MediaAsset {
     durationSec: m.duration_sec,
     url: m.url,
     createdAt: m.created_at,
+    createdBy: mapActor(m.created_by),
   };
 }
 
@@ -100,6 +114,7 @@ function mapEntry(e: ApiEntry): JournalEntry {
     body: e.body,
     occurredOn: e.occurred_on,
     createdAt: e.created_at,
+    createdBy: mapActor(e.created_by),
     media: e.media.map(mapMedia),
   };
 }

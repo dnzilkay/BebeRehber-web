@@ -1,4 +1,5 @@
 import { ApiError, api } from "./api";
+import { mapActor, type Actor } from "./actor";
 
 export type CareKind = "sleep" | "feeding" | "diaper";
 export type DiaperType = "pee" | "poop" | "both";
@@ -13,6 +14,7 @@ export interface CareLog {
   diaperType: DiaperType | null;
   note: string | null;
   createdAt: string;
+  createdBy: Actor | null;
 }
 
 export interface CareSummary {
@@ -32,6 +34,12 @@ interface ApiCareLog {
   diaper_type: DiaperType | null;
   note: string | null;
   created_at: string;
+  created_by: {
+    id: number;
+    name: string;
+    relationship: import("./api-baby-sharing").BabyRelationship | null;
+    relationship_label: string | null;
+  } | null;
 }
 
 interface ApiCareSummary {
@@ -52,6 +60,7 @@ function mapLog(l: ApiCareLog): CareLog {
     diaperType: l.diaper_type,
     note: l.note,
     createdAt: l.created_at,
+    createdBy: mapActor(l.created_by),
   };
 }
 

@@ -1,4 +1,6 @@
 import { ApiError, api } from "./api";
+import { mapActor, type Actor } from "./actor";
+import type { BabyRelationship } from "./api-baby-sharing";
 import type { MilestoneCategory } from "./milestone-presets";
 
 export interface Milestone {
@@ -10,6 +12,14 @@ export interface Milestone {
   reachedOn: string; // YYYY-MM-DD
   note: string | null;
   createdAt: string;
+  createdBy: Actor | null;
+}
+
+interface ApiActor {
+  id: number;
+  name: string;
+  relationship: BabyRelationship | null;
+  relationship_label: string | null;
 }
 
 interface ApiMilestone {
@@ -21,6 +31,7 @@ interface ApiMilestone {
   reached_on: string;
   note: string | null;
   created_at: string;
+  created_by: ApiActor | null;
 }
 
 function map(m: ApiMilestone): Milestone {
@@ -33,6 +44,7 @@ function map(m: ApiMilestone): Milestone {
     reachedOn: m.reached_on,
     note: m.note,
     createdAt: m.created_at,
+    createdBy: mapActor(m.created_by),
   };
 }
 
