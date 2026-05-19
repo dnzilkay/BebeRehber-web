@@ -139,11 +139,13 @@ export function MilestonesCard({ baby }: MilestonesCardProps) {
 
   async function handleDelete(m: Milestone) {
     if (!token) return;
+    if (!confirm(`"${m.title}" silinsin mi?`)) return;
+    setFormError(null);
     try {
       await deleteMilestone(token, baby.id, m.id);
       reload();
-    } catch {
-      // sessizce yut
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Silinemedi.");
     }
   }
 
@@ -286,6 +288,15 @@ export function MilestonesCard({ baby }: MilestonesCardProps) {
         {error && (
           <p className="rounded-md border border-peach/60 bg-peach/10 px-3 py-2 text-xs text-ink/75">
             {error}
+          </p>
+        )}
+
+        {formError && !showForm && (
+          <p
+            role="alert"
+            className="rounded-md border border-peach/60 bg-peach/20 px-3 py-2 text-xs font-medium text-ink"
+          >
+            {formError}
           </p>
         )}
 

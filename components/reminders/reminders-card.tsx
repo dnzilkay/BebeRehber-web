@@ -109,21 +109,24 @@ export function RemindersCard({ babyId }: RemindersCardProps) {
 
   async function handleComplete(r: Reminder) {
     if (!token) return;
+    setError(null);
     try {
       await toggleReminder(token, babyId, r.id, true);
       reload();
-    } catch {
-      // sessizce yut, ileride toast
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Güncellenemedi.");
     }
   }
 
   async function handleDelete(r: Reminder) {
     if (!token) return;
+    if (!confirm(`"${r.title}" hatırlatıcısı silinsin mi?`)) return;
+    setError(null);
     try {
       await deleteReminder(token, babyId, r.id);
       reload();
-    } catch {
-      // sessizce yut
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Silinemedi.");
     }
   }
 
@@ -154,6 +157,14 @@ export function RemindersCard({ babyId }: RemindersCardProps) {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {error && !showForm && (
+          <p
+            role="alert"
+            className="rounded-md border border-peach/60 bg-peach/20 px-3 py-2 text-xs font-medium text-ink"
+          >
+            {error}
+          </p>
+        )}
         {showForm && (
           <form
             onSubmit={handleAdd}

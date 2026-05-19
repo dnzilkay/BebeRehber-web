@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -8,9 +8,11 @@ import {
   BookOpen,
   Calendar,
   Loader2,
+  Play,
   Sparkles,
   Video,
 } from "lucide-react";
+import { Lightbox } from "@/components/ui/lightbox";
 import {
   Card,
   CardContent,
@@ -180,6 +182,8 @@ function EntryRow({
 }: {
   item: Extract<TimelineItem, { kind: "journal_entry" }>;
 }) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   return (
     <li className="rounded-md border border-ink/5 bg-cashmere p-4">
       <div className="flex items-center gap-2">
@@ -208,10 +212,15 @@ function EntryRow({
       )}
       {item.media.length > 0 && (
         <div className="mt-3 grid grid-cols-3 gap-2 md:grid-cols-5">
-          {item.media.map((m) => (
-            <div
+          {item.media.map((m, i) => (
+            <button
               key={m.id}
-              className="relative aspect-square overflow-hidden rounded-md border border-ink/5 bg-ink/[0.03]"
+              type="button"
+              onClick={() => setLightboxIndex(i)}
+              aria-label={
+                m.kind === "image" ? "Fotoğrafı büyüt" : "Videoyu oynat"
+              }
+              className="group relative aspect-square overflow-hidden rounded-md border border-ink/5 bg-ink/[0.03] cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
             >
               {m.kind === "image" ? (
                 <Image
@@ -220,16 +229,44 @@ function EntryRow({
                   fill
                   sizes="(max-width: 768px) 33vw, 20vw"
                   unoptimized
-                  className="object-cover"
+                  className="object-cover transition group-hover:scale-105"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <Video className="h-6 w-6 text-ink/40" aria-hidden />
-                </div>
+                <>
+                  <video
+                    src={m.url}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-ink/30 transition group-hover:bg-ink/40">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-cashmere/90 text-ink shadow-soft">
+                      <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                    </span>
+                  </span>
+                  <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded bg-ink/55 px-1.5 py-0.5 text-[10px] font-semibold text-cashmere">
+                    <Video className="h-2.5 w-2.5" aria-hidden /> Video
+                  </span>
+                </>
               )}
-            </div>
+            </button>
           ))}
         </div>
+      )}
+
+      {lightboxIndex !== null && item.media.length > 0 && (
+        <Lightbox
+          media={item.media.map((m) => ({
+            id: m.id,
+            url: m.url,
+            kind: m.kind,
+            alt: item.title,
+          }))}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={setLightboxIndex}
+        />
       )}
     </li>
   );

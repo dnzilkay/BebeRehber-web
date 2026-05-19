@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Droplets,
   Loader2,
   Moon,
@@ -14,13 +15,22 @@ import { useAppStore } from "@/lib/store";
 import {
   createCareLog,
   type CareKind,
+  type CareLog,
   type DiaperType,
 } from "@/lib/api-care-logs";
 import { cn } from "@/lib/utils";
 
+const DUPLICATE_WINDOW_MIN = 20;
+
 interface CareQuickAddProps {
   babyId: string;
   onAdded: () => void;
+  /**
+   * Aynı türde son 20 dakika içindeki kayıtları yakalayıp "tekrar mı?"
+   * uyarısı gösterebilmek için son kayıtlar (bugün yeterli).
+   * Boş bırakılırsa duplicate kontrolü pas geçilir.
+   */
+  recentLogs?: CareLog[];
 }
 
 const KIND_OPTIONS: {
@@ -45,7 +55,17 @@ function localToUtcIso(local: string): string {
   return new Date(local).toISOString();
 }
 
-export function CareQuickAdd({ babyId, onAdded }: CareQuickAddProps) {
+function minutesAgo(iso: string): number {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+}
+
+const KIND_LABEL: Record<CareKind, string> = {
+  sleep: "Uyku",
+  feeding: "Besleme",
+  diaper: "Bez değişimi",
+};
+
+export function CareQuickAdd({ babyId, onAdded, recentLogs }: CareQuickAddProps) {
   const token = useAppStore((s) => s.token);
   const [open, setOpen] = useState<CareKind | null>(null);
   const [loading, setLoading] = useState(false);
@@ -58,6 +78,22 @@ export function CareQuickAdd({ babyId, onAdded }: CareQuickAddProps) {
   const [note, setNote] = useState("");
 
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Açık olan tür için son kayıt (20 dk içinde aynı türde varsa uyar)
+  const recentSameKind = useMemo(() => {
+    if (!open || !recentLogs || recentLogs.length === 0) return null;
+    const sorted = [...recentLogs]
+      .filter((l) => l.kind === open)
+      .sort(
+        (a, b) =>
+          new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+      );
+    const last = sorted[0];
+    if (!last) return null;
+    const mins = minutesAgo(last.startedAt);
+    if (mins < 0 || mins > DUPLICATE_WINDOW_MIN) return null;
+    return { log: last, minutesAgo: mins };
+  }, [open, recentLogs]);
 
   useEffect(() => {
     if (!open) return;
@@ -78,6 +114,14 @@ export function CareQuickAdd({ babyId, onAdded }: CareQuickAddProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!token || !open) return;
+    // 20 dk içinde aynı türde kayıt varsa kullanıcıya tekrar sor
+    if (recentSameKind) {
+      const ok = confirm(
+        `${KIND_LABEL[open]} için son kayıt ${recentSameKind.minutesAgo} dakika önce. ` +
+          "Yine de yeni bir kayıt eklensin mi?"
+      );
+      if (!ok) return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -153,6 +197,24 @@ export function CareQuickAdd({ babyId, onAdded }: CareQuickAddProps) {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 p-5">
+              {recentSameKind && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-md border border-sun/50 bg-sun/15 px-3 py-2 text-xs text-ink/80"
+                >
+                  <AlertTriangle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/70"
+                    aria-hidden
+                  />
+                  <span>
+                    Son <strong>{KIND_LABEL[open!].toLowerCase()}</strong> kaydı{" "}
+                    <strong>{recentSameKind.minutesAgo} dk</strong> önce
+                    eklenmiş. Yine de eklemek istersen kaydet — emin değilsen
+                    dashboardda bak.
+                  </span>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label htmlFor="started_at">
                   {open === "sleep" ? "Başlangıç" : "Saat"}
