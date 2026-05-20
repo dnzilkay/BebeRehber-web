@@ -44,6 +44,7 @@ import {
   type BabyRelationship,
 } from "@/lib/api-baby-sharing";
 import { babyAge, babyInitial } from "@/components/baby/baby-utils";
+import { FamilyCard } from "@/components/journal/family-card";
 import { cn } from "@/lib/utils";
 
 const GENDERS: { value: BabyGender; label: string }[] = [
@@ -157,6 +158,8 @@ export default function ProfilePage() {
 
       <MyRelationshipSection />
 
+      <FamilyShareSection />
+
       <BabiesSection />
 
       <Card className="border-peach/40">
@@ -192,6 +195,24 @@ const RELATIONSHIP_OPTIONS: BabyRelationship[] = [
   "grandfather",
   "other",
 ];
+
+function FamilyShareSection() {
+  const user = useAppStore((s) => s.user);
+  const activeBabyId = useAppStore((s) => s.activeBabyId);
+  const babies = useAppStore((s) => s.babies);
+  const activeBaby = babies?.find((b) => b.id === activeBabyId) ?? null;
+
+  if (!user || !activeBabyId || !activeBaby) {
+    return null;
+  }
+
+  const isPremium =
+    user.plan === "premium" ||
+    user.role === "admin" ||
+    activeBaby.ownerPlan === "premium";
+
+  return <FamilyCard babyId={activeBabyId} isPremium={isPremium} />;
+}
 
 function MyRelationshipSection() {
   const token = useAppStore((s) => s.token);
