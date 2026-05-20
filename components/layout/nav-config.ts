@@ -4,6 +4,7 @@ import {
   Clock,
   Compass,
   LayoutDashboard,
+  Share2,
   Users,
   ShieldCheck,
 } from "lucide-react";
@@ -72,6 +73,16 @@ export const navItems: NavItem[] = [
       "Diğer ebeveynlerle deneyim paylaş ve uzman içeriklere ulaş.",
     icon: Users,
     accent: "serene",
+    requires: "premium",
+  },
+  {
+    href: "/social",
+    title: "Sosyal Medya",
+    short: "Sosyal",
+    description:
+      "Topluluk paylaşımlarını yönet; admin tüm içerikleri görür.",
+    icon: Share2,
+    accent: "peach",
     requires: "premium",
   },
   {
