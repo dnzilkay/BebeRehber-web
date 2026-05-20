@@ -21,6 +21,10 @@ const titleByPath: Record<string, { title: string; subtitle?: string }> = {
     title: "Topluluk Portalı",
     subtitle: "Ebeveyn topluluğu ve uzman içerikleri.",
   },
+  "/social": {
+    title: "Sosyal Medya Yönetimi",
+    subtitle: "Topluluk paylaşımlarını görüntüle ve yönet.",
+  },
   "/admin": {
     title: "Admin Panel",
     subtitle: "Kullanıcı, içerik ve abonelik yönetimi.",
