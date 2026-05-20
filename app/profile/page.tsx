@@ -200,18 +200,34 @@ function FamilyShareSection() {
   const user = useAppStore((s) => s.user);
   const activeBabyId = useAppStore((s) => s.activeBabyId);
   const babies = useAppStore((s) => s.babies);
-  const activeBaby = babies?.find((b) => b.id === activeBabyId) ?? null;
+  // useBabies'i tetikle ki babies null kalmasın
+  useBabies();
 
-  if (!user || !activeBabyId || !activeBaby) {
-    return null;
+  if (!user) return null;
+
+  const activeBaby = babies?.find((b) => b.id === activeBabyId) ?? null;
+  // Aktif bebek yoksa ilk bebeğe düş
+  const targetBaby = activeBaby ?? babies?.[0] ?? null;
+
+  if (!targetBaby) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Aile paylaşımı</CardTitle>
+          <CardDescription>
+            Aile davet linki üretmek için önce bir bebek ekle.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
   }
 
   const isPremium =
     user.plan === "premium" ||
     user.role === "admin" ||
-    activeBaby.ownerPlan === "premium";
+    targetBaby.ownerPlan === "premium";
 
-  return <FamilyCard babyId={activeBabyId} isPremium={isPremium} />;
+  return <FamilyCard babyId={targetBaby.id} isPremium={isPremium} />;
 }
 
 function MyRelationshipSection() {
