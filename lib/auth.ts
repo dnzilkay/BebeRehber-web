@@ -94,6 +94,28 @@ export async function fetchCurrentUser(token: string): Promise<User> {
   }
 }
 
+export async function upgradeToPremium(token: string): Promise<User> {
+  try {
+    const response = await api.post<ApiUserOut>("/auth/upgrade", undefined, {
+      token,
+    });
+    return mapUser(response);
+  } catch (err) {
+    throw humanError(err, "Premium'a yükseltme başarısız oldu.");
+  }
+}
+
+export async function downgradeToFree(token: string): Promise<User> {
+  try {
+    const response = await api.post<ApiUserOut>("/auth/downgrade", undefined, {
+      token,
+    });
+    return mapUser(response);
+  } catch (err) {
+    throw humanError(err, "Free plana indirme başarısız oldu.");
+  }
+}
+
 export const DEMO_CREDENTIALS = [
   { label: "Premium ebeveyn", email: "deniz@example.com", password: "demo1234" },
   { label: "Premium 2. ebeveyn", email: "mehmet@example.com", password: "demo1234" },

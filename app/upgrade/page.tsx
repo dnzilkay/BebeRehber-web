@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { upgradeToPremium } from "@/lib/auth";
+import { listBabies } from "@/lib/api-babies";
 import { Badge, PlanBadge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -25,20 +27,35 @@ const PREMIUM_FEATURES = [
 
 export default function UpgradePage() {
   const user = useAppStore((s) => s.user);
+  const token = useAppStore((s) => s.token);
   const setUser = useAppStore((s) => s.setUser);
+  const setBabies = useAppStore((s) => s.setBabies);
   const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
   const [upgrading, setUpgrading] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const isPremium = user?.plan === "premium";
 
   async function handleUpgrade() {
-    if (!user) return;
+    if (!user || !token) return;
     setUpgrading(true);
-    await new Promise((r) => setTimeout(r, 600));
-    setUser({ ...user, plan: "premium" });
-    setUpgrading(false);
-    setDone(true);
+    setError(null);
+    try {
+      const updated = await upgradeToPremium(token);
+      setUser(updated);
+      try {
+        const babies = await listBabies(token);
+        setBabies(babies);
+      } catch {
+        // bebek listesi tazelenemese bile yükseltme başarılı kabul edilir
+      }
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Yükseltme başarısız oldu.");
+    } finally {
+      setUpgrading(false);
+    }
   }
 
   return (
@@ -130,6 +147,12 @@ export default function UpgradePage() {
           current={isPremium}
         />
       </section>
+
+      {error && (
+        <p className="rounded-md border border-peach/40 bg-peach/15 px-4 py-3 text-center text-sm text-ink/80 shadow-soft">
+          {error}
+        </p>
+      )}
 
       {!user && (
         <p className="rounded-md border border-ink/10 bg-cashmere px-4 py-3 text-center text-sm text-ink/65 shadow-soft">
