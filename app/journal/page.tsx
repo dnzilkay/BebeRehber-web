@@ -46,7 +46,6 @@ import { cn } from "@/lib/utils";
 
 // Backend ile birebir aynı sınırlar (app/core/limits.py)
 const FREE_MAX_ALBUMS = 3;
-const FREE_MAX_MEDIA_PER_ALBUM = 30;
 const FREE_MAX_VIDEO_SEC = 30;
 const PREMIUM_MAX_VIDEO_SEC = 180;
 

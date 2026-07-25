@@ -24,7 +24,6 @@ interface SuggestionsCardProps {
 
 export function SuggestionsCard({ babyId }: SuggestionsCardProps) {
   const token = useAppStore((s) => s.token);
-  const user = useAppStore((s) => s.user);
   const isPremium = useIsEffectivelyPremium();
 
   const [items, setItems] = useState<Suggestion[]>([]);
