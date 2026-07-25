@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight, Check, LogIn, ShieldAlert, Sparkles } from "luci
 import { Badge, PlanBadge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
