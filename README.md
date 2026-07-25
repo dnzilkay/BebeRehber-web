@@ -1,47 +1,101 @@
 # BebeRehber Web
 
-BebeRehber ebeveyn rehberi uygulamasının web platformu. Dört modül içerir:
+BebeRehber'in ortak FastAPI backend'ini kullanan Next.js web istemcisi.
 
-1. **Dashboard** — Bebek bakım verilerinin grafik ve analiz paneli
-2. **Sosyal Medya Yönetimi** — İçerik planlama ve paylaşım takibi
-3. **Topluluk Portalı** — Ebeveyn topluluğu ve deneyim paylaşımı
-4. **Admin Panel** — Kullanıcı, içerik, abonelik yönetimi
+[Ana proje](https://github.com/dnzilkay/BebeRehber) ·
+[Canlı ürün vitrini](https://beberehber.dnzilkay.com) ·
+[Backend](https://github.com/dnzilkay/BebeRehber-api) ·
+[AI kullanım beyanı](AI_USAGE.md)
 
-**Ana proje:** [BebeRehber](https://github.com/dnzilkay/BebeRehber)
+> Canlı bağlantı ürünün tanıtım vitrinidir. Bu repodaki oturum açmalı web
+> uygulaması kaynak koddan yerel olarak çalıştırılır.
+
+## Özellikler
+
+- Kayıt, giriş ve ilk bebek onboarding akışı
+- Günlük bakım özeti ve hızlı kayıt dashboard'u
+- Dijital günlük, albümler ve medya yükleme
+- Bakım, gelişim ve günlük girdilerini birleştiren timeline
+- Hatırlatıcı, gelişim ve kişiselleştirilmiş öneri yüzeyleri
+- Aile daveti ve paylaşım akışı
+- Rehber listesi ve rehber detayları
+- Topluluk gönderileri, detay ve yorum deneyimi
+- Profil ve prototip Premium yükseltme ekranı
+- İçerik, kullanıcı ve sosyal medya yönetim sayfaları
+
+Uygulama App Router altında 18 sayfa rotası içerir.
+
+## Ekranlar
+
+| Dashboard | Dijital günlük | Topluluk |
+|---|---|---|
+| ![Web dashboard](docs/screenshots/dashboard.jpg) | ![Dijital günlük](docs/screenshots/journal.jpg) | ![Topluluk portalı](docs/screenshots/community.jpg) |
+
+Görseller yerel demo verisiyle çalışan web istemcisinden alınmıştır.
 
 ## Teknolojiler
 
-- Next.js 15 (App Router)
+- Next.js 15 ve React 19
 - TypeScript
-- Tailwind CSS + shadcn/ui
-- Zustand (state management)
+- Tailwind CSS
+- Zustand
+- Lucide React
 - Docker
 
-## Çalıştırma
+## Hızlı başlangıç
+
+Önce [BebeRehber API](https://github.com/dnzilkay/BebeRehber-api) servisini
+çalıştırın. Ardından:
 
 ```bash
 git clone https://github.com/dnzilkay/BebeRehber-web.git
 cd BebeRehber-web
 cp .env.example .env
-docker-compose up --build
+docker compose up --build
 ```
 
-Uygulama: <http://localhost:3000>
+Uygulama `http://localhost:3000` adresinde açılır.
 
-## Lokal (Docker olmadan)
+### Docker olmadan
+
+Gereksinim: Node.js 20+.
 
 ```bash
 npm install --legacy-peer-deps
 npm run dev
 ```
 
-## Renk Paleti
+## Ortam değişkenleri
 
-| Token | Hex |
-|-------|-----|
-| sage | #7BA393 |
-| peach | #F4C2A6 |
-| serene | #A8B8D0 |
-| sun | #F9DE9C |
-| cashmere | #FDFBF7 |
-| ink | #1F1F1F |
+| Değişken | Varsayılan geliştirme değeri | Amaç |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | FastAPI taban adresi |
+| `NEXT_PUBLIC_APP_NAME` | `BebeRehber` | Arayüzdeki ürün adı |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Web istemcisinin adresi |
+
+Tarayıcıya gönderilen `NEXT_PUBLIC_*` değerlerine secret koymayın.
+
+## Doğrulama
+
+```bash
+npm run build
+npm run lint
+```
+
+## Sayfa grupları
+
+```text
+app/
+├── login, register, onboarding
+├── dashboard, journal, timeline
+├── guides, community, profile
+├── invite, upgrade, modules
+└── admin, admin/guides, social
+```
+
+## Yayın notu
+
+Premium/fiyatlandırma ekranları akademik ürün prototipinin parçasıdır; aktif
+bir ticari abonelik veya ödeme sistemi sunmaz. Uygulama gerçek kullanıcı
+verileriyle yayınlanmadan önce backend güvenlik ve veri politikalarıyla birlikte
+üretim ortamına göre yapılandırılmalıdır.
