@@ -22,6 +22,7 @@ import {
   loginWithEmail,
   registerWithEmail,
 } from "@/lib/auth";
+import { getSafeInternalPath } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 
 export type AuthMode = "login" | "register";
@@ -34,7 +35,7 @@ export type AuthMode = "login" | "register";
 export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const redirect = params?.get("redirect") ?? "/";
+  const redirect = getSafeInternalPath(params?.get("redirect"), "/");
   const setSession = useAppStore((s) => s.setSession);
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -558,8 +559,8 @@ function RegisterContent({
         </button>
 
         <p className="text-[11px] leading-relaxed text-ink/55">
-          Devam ederek <Link href="/" className="text-ink/75 hover:underline">Kullanım Şartları</Link>{" "}
-          ve <Link href="/" className="text-ink/75 hover:underline">Gizlilik Politikası</Link>'nı
+          Devam ederek <Link href="/terms" className="text-ink/75 hover:underline">Kullanım Şartları</Link>{" "}
+          ve <Link href="/privacy" className="text-ink/75 hover:underline">Gizlilik Politikası</Link>'nı
           kabul etmiş olursun.
         </p>
       </form>

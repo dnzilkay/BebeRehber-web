@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { upgradeToPremium } from "@/lib/auth";
 import { listBabies } from "@/lib/api-babies";
 import { Badge, PlanBadge } from "@/components/ui/badge";
+import { getSafeInternalPath } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 
 const FREE_FEATURES = [
@@ -26,6 +28,8 @@ const PREMIUM_FEATURES = [
 ];
 
 export default function UpgradePage() {
+  const router = useRouter();
+  const params = useSearchParams();
   const user = useAppStore((s) => s.user);
   const token = useAppStore((s) => s.token);
   const setUser = useAppStore((s) => s.setUser);
@@ -36,6 +40,7 @@ export default function UpgradePage() {
   const [error, setError] = useState<string | null>(null);
 
   const isPremium = user?.plan === "premium";
+  const returnTo = getSafeInternalPath(params.get("from"), "/dashboard");
 
   async function handleUpgrade() {
     if (!user || !token) return;
@@ -51,6 +56,7 @@ export default function UpgradePage() {
         // bebek listesi tazelenemese bile yükseltme başarılı kabul edilir
       }
       setDone(true);
+      router.replace(returnTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Yükseltme başarısız oldu.");
     } finally {

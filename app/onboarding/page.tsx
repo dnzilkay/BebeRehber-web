@@ -19,6 +19,7 @@ import { Logo } from "@/components/ui/logo";
 import { Input, Label } from "@/components/ui/input";
 import { useAppStore } from "@/lib/store";
 import { createBaby, type BabyGender } from "@/lib/api-babies";
+import { getSafeInternalPath } from "@/lib/safe-redirect";
 import { cn } from "@/lib/utils";
 
 const GENDERS: { value: BabyGender; label: string; tone: string }[] = [
@@ -83,7 +84,7 @@ export default function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const next = params.get("next") ?? "/dashboard";
+  const next = getSafeInternalPath(params.get("next"), "/dashboard");
   const isFirstBaby = !existingBabies || existingBabies.length === 0;
   const greeting = user?.name?.split(" ")[0] ?? "ebeveyn";
 
